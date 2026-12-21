@@ -353,6 +353,8 @@ footer .tiny{font-family:var(--sans);font-style:normal;display:block;margin-top:
       </div>
       <div class="field"><label for="sAge">Atau isi umur mula tinggal solat</label><input type="number" id="sAge" min="1" max="100" inputmode="numeric" placeholder="contoh: 12">
         <div class="tiny muted" style="margin-top:4px">Tarikh baligh diisi sebagai 1 Januari tahun anda mencapai umur itu.</div></div>
+      <div class="field"><label for="sEndAge">Atau isi umur mula solat konsisten</label><input type="number" id="sEndAge" min="1" max="100" inputmode="numeric" placeholder="contoh: 25">
+        <div class="tiny muted" style="margin-top:4px">Tarikh akhir diisi sebagai 31 Disember tahun anda mencapai umur itu.</div></div>
       <button class="linkbtn" id="sEst" style="margin:-6px 0 12px">Anggar tarikh baligh dari tarikh lahir</button>
       <div id="sFem" hidden>
         <h2 style="margin-top:6px">Haid &amp; nifas</h2>
@@ -484,7 +486,10 @@ footer .tiny{font-family:var(--sans);font-style:normal;display:block;margin-top:
         <div class="tiny muted" style="margin-top:4px" id="oAgeNote">Dikira dari 1 Januari tahun anda mencapai umur itu. Perlukan tarikh lahir di atas.</div></div>
       <div class="field" id="oDateBox" hidden><label for="oBaligh">Tarikh mula wajib solat (baligh)</label><input type="date" id="oBaligh">
         <button type="button" class="linkbtn" id="oEst">Tidak pasti? Anggar dari tarikh lahir (umur 15 tahun Hijrah)</button></div>
-      <div class="field" style="margin-bottom:0"><label for="oStart">Tarikh mula solat 5 waktu dengan konsisten</label><input type="date" id="oStart">
+      <div class="field" id="oEndAgeBox" style="margin-bottom:0"><label for="oEndAge">Umur ketika mula solat 5 waktu dengan konsisten</label>
+        <input type="number" id="oEndAge" min="1" max="100" inputmode="numeric" placeholder="kosongkan jika belum konsisten">
+        <div class="tiny muted" style="margin-top:4px" id="oEndAgeNote">Kiraan qada berakhir 31 Disember tahun anda mencapai umur itu. Jika belum konsisten, biarkan kosong.</div></div>
+      <div class="field" id="oStartBox" hidden style="margin-bottom:0"><label for="oStart">Tarikh mula solat 5 waktu dengan konsisten</label><input type="date" id="oStart">
         <div class="tiny muted" style="margin-top:4px">Kiraan qada berakhir sehari sebelum tarikh ini. Jika belum konsisten, biarkan tarikh hari ini.</div></div>
       <div class="field" style="margin:12px 0 0"><label for="oPrev">Sudah qada sebelum ini? Berapa hari penuh (pilihan)</label><input type="number" id="oPrev" min="0" inputmode="numeric" placeholder="0"></div>
     </div>
@@ -888,7 +893,7 @@ function renderHistory(){
 let draftExcl=[];
 function fillSettings(){
   const s=S.settings;
-  $('sDob').value=s.dob||'';$('sBaligh').value=s.baligh||'';$('sEnd').value=s.endDate||'';$('sAge').value=s.startAge||'';
+  $('sDob').value=s.dob||'';$('sBaligh').value=s.baligh||'';$('sEnd').value=s.endDate||'';$('sAge').value=s.startAge||'';$('sEndAge').value=s.endAge||'';
   $('sGender').value=s.gender;$('sHaid').value=s.haid;$('sNifas').value=s.nifas||0;$('sFem').hidden=s.gender!=='P';
   $('sExtra').value=s.extraExcl||0;$('sManual').value=s.manualTarget||0;
   $('sTheme').value=s.theme||'auto';
@@ -898,6 +903,7 @@ function readDraft(){
   return {gender:$('sGender').value,haid:Math.min(15,Math.max(0,+$('sHaid').value||0)),nifas:Math.max(0,Math.floor(+$('sNifas').value||0)),
     dob:$('sDob').value,baligh:$('sBaligh').value,endDate:$('sEnd').value,excl:draftExcl,
     startAge:(()=>{const a=Math.floor(+$('sAge').value||0);return a>0&&ageStart($('sDob').value,a)===$('sBaligh').value?a:0;})(),
+    endAge:(()=>{const a=Math.floor(+$('sEndAge').value||0);return a>0&&ageEnd($('sDob').value,a)===$('sEnd').value?a:0;})(),
     extraExcl:Math.max(0,Math.floor(+$('sExtra').value||0)),manualTarget:Math.max(0,Math.floor(+$('sManual').value||0)),
     theme:$('sTheme').value};
 }
@@ -930,8 +936,10 @@ const estBaligh=dob=>isDate(dob)?addDays(dob,Math.round(15*354.367)):'';
 const ageStart=(dob,age)=>isDate(dob)&&age>0?String(+dob.slice(0,4)+age).padStart(4,'0')+'-01-01':'';
 $('sEst').onclick=()=>{const v=estBaligh($('sDob').value);if(!v){toast('Masukkan tarikh lahir dahulu');return;}$('sBaligh').value=v;$('sAge').value='';preview();toast('Anggaran baligh: '+fmtD(v));};
 const sAgeApply=()=>{const a=Math.floor(+$('sAge').value||0);const v=ageStart($('sDob').value,a>=1&&a<=100?a:0);if(v){$('sBaligh').value=v;preview();}};
-$('sAge').addEventListener('input',sAgeApply);$('sDob').addEventListener('input',()=>{if($('sAge').value)sAgeApply();});
-$('sBaligh').addEventListener('input',()=>{$('sAge').value='';});
+const sEndAgeApply=()=>{const a=Math.floor(+$('sEndAge').value||0);const v=ageEnd($('sDob').value,a>=1&&a<=100?a:0);if(v){$('sEnd').value=v;preview();}};
+$('sAge').addEventListener('input',sAgeApply);$('sEndAge').addEventListener('input',sEndAgeApply);
+$('sDob').addEventListener('input',()=>{if($('sAge').value)sAgeApply();if($('sEndAge').value)sEndAgeApply();});
+$('sBaligh').addEventListener('input',()=>{$('sAge').value='';});$('sEnd').addEventListener('input',()=>{$('sEndAge').value='';});
 $('addExcl').onclick=()=>{
   const f=$('eFrom').value,t=$('eTo').value;
   if(!isDate(f)||!isDate(t)){toast('Pilih tarikh Dari dan Hingga');return;}
@@ -1258,12 +1266,18 @@ $('niatBg').onclick=e=>{if(e.target===$('niatBg')||e.target.closest('[data-niatc
 let oGender='L',oMode='age';
 function showOnb(on){$('onb').hidden=!on;document.body.style.overflow=on?'hidden':'';}
 function setOGender(g){oGender=g;$('oGender').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));$('oFem').hidden=g!=='P';oPreview();}
-function setOMode(m){oMode=m;$('oMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('oAgeBox').hidden=m!=='age';$('oDateBox').hidden=m!=='date';oPreview();}
-function oAgeVal(){const a=Math.floor(+$('oAge').value||0);return a>=1&&a<=100?a:0;}
+function setOMode(m){oMode=m;$('oMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('oAgeBox').hidden=$('oEndAgeBox').hidden=m!=='age';$('oDateBox').hidden=$('oStartBox').hidden=m!=='date';oPreview();}
+function oAgeVal(id='oAge'){const a=Math.floor(+$(id).value||0);return a>=1&&a<=100?a:0;}
+// tarikh akhir ikut umur: 31 Disember tahun itu, tetapi tidak melebihi semalam
+function ageEnd(dob,age){
+  const y=ageStart(dob,age);if(!y)return '';const end=y.slice(0,4)+'-12-31',yest=addDays(todayStr(),-1);
+  return toUTC(end)>toUTC(yest)?yest:end;
+}
 function oDraft(){
-  const st=$('oStart').value,dob=$('oDob').value,age=oAgeVal();
+  const st=$('oStart').value,dob=$('oDob').value,age=oAgeVal(),eAge=oAgeVal('oEndAge');
   const bal=oMode==='age'?ageStart(dob,age):$('oBaligh').value;
-  return {gender:oGender,dob,baligh:bal,startAge:oMode==='age'?age:0,endDate:isDate(st)?addDays(st,-1):'',
+  const end=oMode==='age'?(eAge?ageEnd(dob,eAge):addDays(todayStr(),-1)):(isDate(st)?addDays(st,-1):'');
+  return {gender:oGender,dob,baligh:bal,startAge:oMode==='age'?age:0,endAge:oMode==='age'?eAge:0,endDate:end,
     haid:Math.min(15,Math.max(0,+$('oHaid').value||0)),nifas:Math.max(0,Math.floor(+$('oNifas').value||0)),excl:[],extraExcl:0,manualTarget:0};
 }
 function oPreview(){
@@ -1272,17 +1286,20 @@ function oPreview(){
     const a=oAgeVal();
     $('oAgeNote').innerHTML=isDate(d.baligh)?'Kiraan bermula <b>'+fmtD(d.baligh)+'</b> (awal tahun anda berumur '+a+' tahun).'+(a<9?' <span style="color:var(--warn)">Umur baligh biasanya 9 tahun ke atas.</span>':'')
       :'Dikira dari 1 Januari tahun anda mencapai umur itu. Perlukan tarikh lahir di atas.';
+    const ea=oAgeVal('oEndAge');
+    $('oEndAgeNote').innerHTML=ea&&isDate(d.endDate)?'Kiraan berakhir <b>'+fmtD(d.endDate)+'</b>'+(d.endDate.slice(5)==='12-31'?' (akhir tahun anda berumur '+ea+' tahun).':' (semalam).')
+      :'Kiraan qada berakhir 31 Disember tahun anda mencapai umur itu. Jika belum konsisten, biarkan kosong.';
     if(!isDate(d.baligh)){$('oPreview').innerHTML=!isDate(d.dob)?'Isi tarikh lahir dan umur mula tinggal solat untuk melihat jumlah qada.':'Isi umur mula tinggal solat untuk melihat jumlah qada.';return;}
   }
   if(!isDate(d.baligh)||!isDate(d.endDate)){$('oPreview').innerHTML='Isi tarikh baligh dan tarikh mula solat konsisten untuk melihat jumlah qada.';return;}
-  if(toUTC(d.endDate)<toUTC(d.baligh)){$('oPreview').innerHTML='<span style="color:var(--warn)">Tarikh mula solat konsisten mesti selepas tarikh baligh.</span>';return;}
+  if(toUTC(d.endDate)<toUTC(d.baligh)){$('oPreview').innerHTML='<span style="color:var(--warn)">'+(oMode==='age'?'Umur mula konsisten mesti sama atau lebih besar daripada umur mula tinggal solat.':'Tarikh mula solat konsisten mesti selepas tarikh baligh.')+'</span>';return;}
   const c=calc(d);const age=ageAt(d.dob,d.baligh);
   $('oPreview').innerHTML=`${age&&oMode==='date'?'Umur ketika baligh: <b>'+age+'</b><br>':''}Tempoh: ${fmtD(d.baligh)} – ${fmtD(d.endDate)} (${num(c.base)} hari)<br>
     ${d.gender==='P'?'Ditolak haid/nifas: ≈<b>'+num(c.haid+c.nifas)+'</b> hari<br>':''}
     Qada setiap waktu: <b>${num(c.target)}</b><br>Jumlah: <b>${num(c.target*5)}</b> waktu · ${num(c.target*17)} rakaat${+$('oPrev').value>0?'<br>Sudah selesai: <b>'+num(Math.min(c.target,Math.floor(+$('oPrev').value)))+'</b> hari penuh':''}`;
 }
 $('oGender').onclick=e=>{const b=e.target.closest('[data-g]');if(b)setOGender(b.dataset.g);};
-['oDob','oAge','oBaligh','oStart','oHaid','oNifas','oPrev'].forEach(id=>$(id).addEventListener('input',oPreview));
+['oDob','oAge','oEndAge','oBaligh','oStart','oHaid','oNifas','oPrev'].forEach(id=>$(id).addEventListener('input',oPreview));
 $('oMode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setOMode(b.dataset.m);};
 $('oEst').onclick=()=>{const v=estBaligh($('oDob').value);if(!v){toast('Masukkan tarikh lahir dahulu');$('oDob').focus();return;}$('oBaligh').value=v;oPreview();toast('Anggaran baligh: '+fmtD(v)+' (boleh diubah)');};
 $('oImport').onclick=()=>openData('paste');
@@ -1292,7 +1309,7 @@ $('oGo').onclick=()=>{
   if(oMode==='age'&&!isDate(d.baligh)){toast('Masukkan umur mula tinggal solat');$('oAge').focus();return;}
   if(!isDate(d.baligh)){toast('Masukkan tarikh baligh');$('oBaligh').focus();return;}
   if(!isDate(d.endDate)){toast('Masukkan tarikh mula solat konsisten');$('oStart').focus();return;}
-  if(toUTC(d.endDate)<toUTC(d.baligh)){toast('Tarikh mula solat konsisten mesti selepas tarikh baligh');return;}
+  if(toUTC(d.endDate)<toUTC(d.baligh)){toast(oMode==='age'?'Umur mula konsisten mesti sama atau lebih besar daripada umur mula tinggal solat':'Tarikh mula solat konsisten mesti selepas tarikh baligh');return;}
   S.settings=Object.assign({},S.settings,d,{onboarded:true});
   const prevDone=Math.min(calc(d).target,Math.max(0,Math.floor(+$('oPrev').value||0)));
   if(prevDone)P.forEach(p=>{S.done[p.k]=Math.max(S.done[p.k],prevDone);});
@@ -1301,7 +1318,7 @@ $('oGo').onclick=()=>{
 };
 function openOnb(){
   const s=S.settings;
-  $('oDob').value=s.dob||'';$('oBaligh').value=s.baligh||'';$('oAge').value=s.startAge||'';
+  $('oDob').value=s.dob||'';$('oBaligh').value=s.baligh||'';$('oAge').value=s.startAge||'';$('oEndAge').value=s.endAge||'';
   setOMode(isDate(s.baligh)&&!s.startAge?'date':'age');
   $('oStart').value=isDate(s.endDate)?addDays(s.endDate,1):todayStr();$('oStart').max=todayStr();
   $('oHaid').value=s.haid;$('oNifas').value=s.nifas||0;setOGender(s.gender||'L');
