@@ -9,8 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Penjejak Qada Solat">
 <meta property="og:description" content="Kira dan jejak solat fardu yang perlu diganti, sehari demi sehari. Percuma, tanpa daftar, data kekal dalam peranti anda.">
-<!-- Tukar kepada alamat penuh website anda, contoh: https://namaweb.com/qada/icon-512.png -->
-<meta property="og:image" content="icon-512.png">
+<!-- Alamat penuh imej pratonton (WhatsApp/Facebook) -->
+<meta property="og:image" content="https://qada-tau.vercel.app/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
@@ -746,6 +746,9 @@ function apply(deltas,label){
   bumpKeys=Object.keys(applied).filter(k=>applied[k]>0);
   save();render();
   const tot=Object.values(applied).reduce((a,b)=>a+b,0);
+  // jika jumlah dihadkan kepada baki, tunjuk nombor sebenar yang direkod
+  const capped=Object.keys(applied).filter(k=>applied[k]!==Math.trunc(deltas[k]));
+  if(capped.length)label=Object.keys(applied).map(k=>(applied[k]>0?'+':'')+applied[k]+' '+P.find(p=>p.k===k).n).join(', ')+' (dihadkan kepada baki)';
   toast(label||((tot>0?'+':'')+tot+' waktu direkod'),true);
   if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))try{navigator.vibrate(12);}catch(e){}
 }
@@ -891,8 +894,9 @@ function renderCal(){
   for(let y=y0;y<=y1;y++){
     const lo=Math.min(T,cnt((y-1)+'-12-31')),hi=Math.min(T,cnt(y+'-12-31'));
     const tot=hi-lo,full=Math.max(0,Math.min(md,hi)-lo);
-    const pc=tot?Math.floor(full/tot*100):100;
-    yh+=`<button data-year="${y}" class="${y===calY?'on':''}">${y}<i>${pc===100?'✓ ':''}${pc}%</i></button>`;
+    // tahun tanpa hari qada (ditolak haid/nifas/tempoh solat) dipaparkan "—", bukan 100%
+    const pc=tot?Math.floor(full/tot*100):-1;
+    yh+=`<button data-year="${y}" class="${y===calY?'on':''}">${y}<i>${pc<0?'—':(pc===100?'✓ ':'')+pc+'%'}</i></button>`;
   }
   $('years').innerHTML=yh;
   // bulan
@@ -1393,6 +1397,7 @@ function oPreview(){
     :isDate($('oStart').value)?'Kiraan berakhir <b>'+fmtD(d.endDate)+'</b>, sehari sebelum tarikh ini.'
     :'Belum pernah konsisten? Biarkan kosong. Kiraan dibuat hingga semalam (<b>'+fmtD(d.endDate)+'</b>).';
   if(!isDate(d.baligh)){$('oPreview').innerHTML=needDob?'Isi tarikh lahir untuk mengira ikut umur.':'Isi umur atau tarikh mula tinggal solat untuk melihat jumlah qada.';return;}
+  if(toUTC(d.baligh)>=toUTC(todayStr())){$('oPreview').innerHTML='<span style="color:var(--warn)">'+(a?'Anda belum mencapai umur '+a+' tahun. Semak tarikh lahir dan umur.':'Tarikh mula tinggal solat mesti sebelum hari ini.')+'</span>';return;}
   if(toUTC(d.endDate)<toUTC(d.baligh)){$('oPreview').innerHTML='<span style="color:var(--warn)">Masa mula solat konsisten mesti selepas masa mula tinggal solat.</span>';return;}
   const c=calc(d);const age=ageAt(d.dob,d.baligh);
   $('oPreview').innerHTML=`${age&&!oAgeVal()?'Umur ketika itu: <b>'+age+'</b><br>':''}Tempoh: ${fmtD(d.baligh)} – ${fmtD(d.endDate)} (${num(c.base)} hari)<br>
@@ -1422,6 +1427,7 @@ $('oGo').onclick=()=>{
   const d=oDraft();
   if((d.startAge||d.endAge)&&!isDate(d.dob)){toast('Masukkan tarikh lahir untuk mengira ikut umur');$('oDob').focus();return;}
   if(!isDate(d.baligh)){toast('Isi umur atau tarikh mula tinggal solat');$('oAge').focus();return;}
+  if(toUTC(d.baligh)>=toUTC(todayStr())){toast('Umur atau tarikh mula tinggal solat belum berlaku');$('oAge').focus();return;}
   if(toUTC(d.endDate)<toUTC(d.baligh)){toast('Masa mula solat konsisten mesti selepas masa mula tinggal solat');return;}
   S.settings=Object.assign({},S.settings,d,{onboarded:true});
   const prevDone=Math.min(calc(d).target,Math.max(0,Math.floor(+$('oPrev').value||0)));
