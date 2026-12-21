@@ -269,6 +269,56 @@ footer .tiny{font-family:var(--sans);font-style:normal;display:block;margin-top:
 .drive-chip{margin-top:6px;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:6px;font:inherit;font-size:.72rem;font-weight:600;padding:4px 8px;cursor:pointer}
 .drive-ok{color:var(--accent);font-weight:600}
 .onb .lead{font-family:var(--serif);font-style:italic;font-size:1rem}
+
+/* ---------- pengenalan ---------- */
+.intro{min-height:calc(100vh - 20px);min-height:calc(100svh - 20px);display:flex;flex-direction:column;justify-content:center;padding:28px 0 36px;text-align:left}
+.intro-mark{width:68px;height:68px;margin-bottom:18px}
+.intro-mark svg{width:100%;height:100%;overflow:visible}
+.intro-mark .halo{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-dasharray:170;stroke-dashoffset:170;animation:draw 1.6s .2s cubic-bezier(.6,0,.2,1) forwards;opacity:.7}
+.intro-mark .moon{fill:var(--accent);transform-origin:32px 32px;animation:sway 6s 1.6s ease-in-out infinite}
+.kicker{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 8px}
+.onb .intro h1{font-size:2.3rem;line-height:1.08;letter-spacing:-.03em;margin:0 0 14px}
+.intro .lead{font-size:1.1rem;color:var(--muted);margin:0 0 26px;max-width:30ch}
+.who{display:grid;gap:0;margin-bottom:22px;border-top:1px solid var(--line)}
+.who-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.who-item p{margin:0;font-size:.95rem;line-height:1.5;color:var(--muted)}
+.who-item b{color:var(--text);font-weight:600}
+.who-n{font-family:var(--serif);color:var(--gold);font-size:.95rem;padding-top:1px;min-width:22px}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:22px}
+.demo-top{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-bottom:10px}
+.demo-day b{font-family:var(--serif);color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.demo-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.demo-row span{font-size:.72rem;text-align:center;padding:9px 0;border-radius:8px;border:1px solid var(--line);color:var(--muted);animation:tick 5s infinite both}
+.demo-row span:nth-child(2){animation-delay:.5s}.demo-row span:nth-child(3){animation-delay:1s}
+.demo-row span:nth-child(4){animation-delay:1.5s}.demo-row span:nth-child(5){animation-delay:2s}
+.demo-bar{height:3px;background:var(--line);margin-top:12px;overflow:hidden;border-radius:2px}
+.demo-bar i{display:block;height:100%;background:var(--accent);animation:grow 5s infinite both}
+.ayat{margin:0 0 26px;padding:0 0 0 14px;border-left:2px solid var(--gold)}
+.ayat p{font-family:var(--serif);font-style:italic;font-size:1.05rem;margin:0 0 4px}
+.ayat cite{font-style:normal;font-size:.78rem;color:var(--muted)}
+.intro-foot{text-align:center;font-size:.78rem;color:var(--muted);margin:10px 0 0}
+.rise{opacity:0;animation:rise .7s calc(var(--d,0) * 110ms + 150ms) cubic-bezier(.2,.7,.2,1) forwards}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes tick{0%,6%{background:transparent;color:var(--muted);border-color:var(--line)}12%,82%{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}94%,100%{background:transparent;color:var(--muted);border-color:var(--line)}}
+@keyframes grow{0%,6%{width:0}54%,82%{width:100%}94%,100%{width:100%;opacity:0}}
+/* animasi dalam app */
+#v-home .card{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+#prayers .card:nth-child(2){animation-delay:.06s}#prayers .card:nth-child(3){animation-delay:.12s}#prayers .card:nth-child(4){animation-delay:.18s}#prayers .card:nth-child(5){animation-delay:.24s}
+.no-anim #v-home .card{animation:none}
+.bump{animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.18);color:var(--accent)}100%{transform:scale(1)}}
+.prayer .nums b{display:inline-block}
+.btn:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){
+  .rise,.reveal{opacity:1;transform:none;animation:none;transition:none}
+  .intro-mark .halo{animation:none;stroke-dashoffset:0}
+  .intro-mark .moon,.demo-row span,.demo-bar i,#v-home .card,.bump{animation:none}
+  .demo-row span{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.demo-bar i{width:100%}
+}
 </style>
 </head>
 <body>
@@ -467,12 +517,40 @@ footer .tiny{font-family:var(--sans);font-style:normal;display:block;margin-top:
 <!-- ===== SKRIN PERMULAAN ===== -->
 <div class="onb" id="onb" hidden>
   <div class="wrap">
-    <div style="text-align:center;margin:8px 0 18px">
-      <img src="icon.svg" alt="" width="64" height="64" style="border-radius:16px" onerror="this.remove()">
-      <h1>Penjejak Qada Solat</h1>
-      <p class="muted lead" style="margin:0">Kira dan jejak solat fardu yang perlu diganti, sehari demi sehari.</p>
-    </div>
-    <div class="card">
+    <section class="intro">
+      <div class="intro-mark rise" style="--d:0">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="halo" cx="32" cy="32" r="27"/><path class="moon" d="M40 14a19 19 0 1 0 10 31A16 16 0 0 1 40 14z"/></svg>
+      </div>
+      <p class="kicker rise" style="--d:1">Penjejak Qada Solat</p>
+      <h1 class="rise" style="--d:2">Tak pernah terlambat<br>untuk kembali.</h1>
+      <p class="lead rise" style="--d:3">Untuk anda yang pernah meninggalkan solat bertahun-tahun, dan kini mahu menggantinya satu demi satu.</p>
+
+      <div class="who">
+        <div class="who-item rise" style="--d:4"><span class="who-n">01</span><p><b>Sejak kecil tidak pernah solat</b>, sampai dewasa. Kini mahu mula, tetapi tidak tahu berapa banyak yang tertinggal.</p></div>
+        <div class="who-item rise" style="--d:5"><span class="who-n">02</span><p><b>Pernah solat, kemudian hanyut</b> semasa sekolah, belajar atau bekerja. Ada tahun-tahun yang kosong.</p></div>
+        <div class="who-item rise" style="--d:6"><span class="who-n">03</span><p><b>Tidak ingat tarikh</b>, hanya ingat umur. Itu sudah cukup untuk mula mengira.</p></div>
+      </div>
+
+      <div class="demo rise" style="--d:7" aria-hidden="true">
+        <div class="demo-top"><span>Sehari demi sehari</span><span class="demo-day">Hari <b id="demoDay">1</b></span></div>
+        <div class="demo-row">
+          <span>Subuh</span><span>Zohor</span><span>Asar</span><span>Maghrib</span><span>Isyak</span>
+        </div>
+        <div class="demo-bar"><i></i></div>
+      </div>
+
+      <blockquote class="ayat rise" style="--d:8">
+        <p>“Janganlah kamu berputus asa daripada rahmat Allah.”</p>
+        <cite>Surah az-Zumar, 39:53</cite>
+      </blockquote>
+
+      <div class="rise" style="--d:9">
+        <button type="button" class="btn primary block" id="oBegin">Kira qada saya</button>
+        <p class="intro-foot">Percuma · Tanpa daftar · Data kekal dalam peranti anda · Kira dalam 1 minit</p>
+      </div>
+    </section>
+
+    <div class="card" id="oForm">
       <h2>1. Maklumat diri</h2>
       <div class="field"><label>Jantina</label><div class="seg" id="oGender"><button type="button" data-g="L">Lelaki</button><button type="button" data-g="P">Perempuan</button></div></div>
       <div class="field" style="margin-bottom:0"><label for="oDob">Tarikh lahir</label><input type="date" id="oDob"></div>
@@ -629,6 +707,17 @@ function avgDaily(){
 }
 
 /* ---------- tindakan ---------- */
+// animasi: bar bergerak dari nilai lama, nombor 'melonjak' bila bertambah
+const barW={};let bumpKeys=[];
+function animateUI(){
+  document.querySelectorAll('[data-bar]').forEach(el=>{
+    const k=el.dataset.bar,to=el.style.width,from=barW[k];barW[k]=to;
+    if(from===undefined||from===to)return;
+    el.style.transition='none';el.style.width=from;void el.offsetWidth;el.style.transition='';el.style.width=to;
+  });
+  bumpKeys.forEach(k=>{const b=document.querySelector('[data-card="'+k+'"] .nums b');if(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');}});
+  bumpKeys=[];
+}
 function apply(deltas,label){
   const T=target();const date=recDate;
   const entry=S.log[date]||{};const applied={},logApplied={};const full=[];
@@ -644,6 +733,7 @@ function apply(deltas,label){
   if(!Object.keys(applied).length){toast(full.length?('Sudah selesai: '+full.join(', ')):'Tiada perubahan');return;}
   setLog(date,entry);
   undoStack.push({date,applied,logApplied});if(undoStack.length>50)undoStack.shift();
+  bumpKeys=Object.keys(applied).filter(k=>applied[k]>0);
   save();render();
   const tot=Object.values(applied).reduce((a,b)=>a+b,0);
   toast(label||((tot>0?'+':'')+tot+' waktu direkod'),true);
@@ -696,7 +786,7 @@ function render(){
       <div><div class="small muted">Kemajuan keseluruhan</div><div class="hero-pct">${pct<10&&pct>0?pct.toFixed(2):pct.toFixed(1)}<small>%</small></div></div>
       <div class="small muted" style="text-align:right">${num(done)} / ${num(totalTarget)}<br>waktu</div>
     </div>
-    <div class="bar" style="margin-top:12px"><span style="width:${Math.min(100,pct)}%"></span></div>
+    <div class="bar" style="margin-top:12px"><span data-bar="all" style="width:${Math.min(100,pct)}%"></span></div>
     <div class="stats">
       <div class="stat"><b>${num(done)}</b><span>Waktu selesai</span></div>
       <div class="stat"><b>${num(rem)}</b><span>Baki waktu</span></div>
@@ -717,10 +807,10 @@ function render(){
   // kad waktu
   $('prayers').innerHTML=P.map(p=>{
     const d=Math.min(S.done[p.k],T);const r=Math.max(0,T-S.done[p.k]);const pp=T?d/T*100:0;
-    return `<div class="card prayer">
+    return `<div class="card prayer" data-card="${p.k}">
       <div class="head"><div class="name">${p.n}<span class="ar-name" lang="ar">${p.ar}</span><span class="badge">${p.r} rakaat</span><button class="niat-btn" data-niat="${p.k}">Niat</button></div>
         <div class="nums">${r?`Baki <b>${num(r)}</b>`:'<span class="done-tag">Selesai ✓</span>'}</div></div>
-      <div class="bar thin" style="margin-top:10px"><span style="width:${pp}%"></span></div>
+      <div class="bar thin" style="margin-top:10px"><span data-bar="${p.k}" style="width:${pp}%"></span></div>
       <div class="meta"><span>${num(d)} / ${num(T)} selesai</span><span>${pp.toFixed(1)}%</span></div>
       <div class="btns4">
         <button class="btn warn" data-act="one" data-k="${p.k}" data-n="-1" aria-label="Tolak 1 ${p.n}">−1</button>
@@ -738,6 +828,7 @@ function render(){
   renderCal();
   renderDrive();
   if(sheetDate)renderSheet();
+  animateUI();
 }
 
 /* ---------- kalendar ---------- */
@@ -1304,6 +1395,16 @@ $('oGender').onclick=e=>{const b=e.target.closest('[data-g]');if(b)setOGender(b.
 $('oMode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setOMode(b.dataset.m);};
 $('oEst').onclick=()=>{const v=estBaligh($('oDob').value);if(!v){toast('Masukkan tarikh lahir dahulu');$('oDob').focus();return;}$('oBaligh').value=v;oPreview();toast('Anggaran baligh: '+fmtD(v)+' (boleh diubah)');};
 $('oImport').onclick=()=>openData('paste');
+$('oBegin').onclick=()=>{$('oForm').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
+// kiraan "Hari" dalam demo bergerak seiring animasi
+let demoN=1;setInterval(()=>{if($('onb').hidden||document.hidden)return;demoN=demoN>=30?1:demoN+1;$('demoDay').textContent=demoN;},5000);
+// borang muncul perlahan ketika ditatal
+(function(){
+  const els=$('onb').querySelectorAll('.wrap>.card,.wrap>.info,.wrap>.note,.wrap>.btn');
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{root:$('onb'),threshold:.08});
+  els.forEach(el=>{el.classList.add('reveal');io.observe(el);});
+})();
 $('oGo').onclick=()=>{
   const d=oDraft();
   if(oMode==='age'&&!isDate(d.dob)){toast('Masukkan tarikh lahir');$('oDob').focus();return;}
@@ -1351,6 +1452,8 @@ if(corruptFound)setTimeout(()=>toast('Data lama tidak dapat dibaca. Salinannya d
 storageStatus();
 if(driveOK&&S.settings.drive.on)loadGIS().catch(()=>{});
 applyTheme();jumpToNext();render();fillSettings();
+// kad hanya beranimasi semasa app mula dibuka, bukan setiap kali dikemas kini
+setTimeout(()=>document.documentElement.classList.add('no-anim'),900);
 if(!S.settings.onboarded)openOnb();
 })();
 </script>
