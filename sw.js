@@ -1,6 +1,6 @@
 // Service worker: membolehkan app dibuka tanpa internet.
 // Tukar nombor versi ini setiap kali anda muat naik index.html baharu.
-const CACHE = 'qada-solat-v3';
+const CACHE = 'qada-solat-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './privasi.html'];
 
 self.addEventListener('install', e => {
