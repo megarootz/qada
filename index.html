@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5e4a">
+<title>Penjejak Qada Solat</title>
+<meta name="description" content="Aplikasi percuma untuk mengira dan menjejak qada solat fardu: kalendar, kemajuan 5 waktu, lafaz niat dan sandaran data. Data disimpan dalam peranti anda sahaja.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Penjejak Qada Solat">
+<meta property="og:description" content="Kira dan jejak solat fardu yang perlu diganti, sehari demi sehari. Percuma, tanpa daftar, data kekal dalam peranti anda.">
+<!-- Tukar kepada alamat penuh website anda, contoh: https://namaweb.com/qada/icon-512.png -->
+<meta property="og:image" content="icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Qada Solat">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf7f0; --surface:#ffffff; --surface-2:#f2eee4; --line:#e4ded0;
+  --text:#1b2420; --muted:#5d6a64; --accent:#0f5e4a; --accent-2:#13785f;
+  --accent-soft:#dcefe7; --on-accent:#ffffff; --warn:#a4452c; --warn-soft:#f7e3dc;
+  --gold:#a77b1d; --shadow:0 1px 2px rgba(20,40,30,.06),0 4px 14px rgba(20,40,30,.05);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1513; --surface:#151f1c; --surface-2:#1c2925; --line:#263632;
+    --text:#e9f0ec; --muted:#9db0a8; --accent:#3fb58f; --accent-2:#5cc9a4;
+    --accent-soft:#1a3a30; --on-accent:#06140f; --warn:#ef9a80; --warn-soft:#3a221b;
+    --gold:#e0b65a; --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1513; --surface:#151f1c; --surface-2:#1c2925; --line:#263632;
+  --text:#e9f0ec; --muted:#9db0a8; --accent:#3fb58f; --accent-2:#5cc9a4;
+  --accent-soft:#1a3a30; --on-accent:#06140f; --warn:#ef9a80; --warn-soft:#3a221b;
+  --gold:#e0b65a; --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}
+header.top h1{font-size:1.25rem;margin:0;letter-spacing:-.01em}
+header.top .sub{color:var(--muted);font-size:.85rem}
+.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);width:44px;height:44px;border-radius:12px;font-size:1.1rem;cursor:pointer}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{font-size:1rem;margin:0 0 10px;font-weight:650}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.tiny{font-size:.75rem}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.bar{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;transition:width .35s ease}
+.bar.thin{height:6px}
+.hero-pct{font-size:2.6rem;font-weight:750;letter-spacing:-.03em;line-height:1;color:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--surface-2);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--muted)}
+.est{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:6px;font-size:.9rem}
+.est div{display:flex;justify-content:space-between;gap:10px}
+.est b{text-align:right}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:14px;
+  min-height:52px;padding:0 14px;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.btn.warn{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.btn.block{width:100%}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.set-grid .btn{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.set-grid .btn small{font-weight:500;opacity:.85;font-size:.75rem;margin-top:3px}
+.prayer .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.prayer .name{font-size:1.1rem;font-weight:700}
+.badge{font-size:.72rem;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:99px;font-weight:600;margin-left:6px;vertical-align:middle}
+.prayer .nums{font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--muted);text-align:right}
+.prayer .nums b{color:var(--text);font-size:1.05rem}
+.prayer .meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin:6px 0 12px}
+.btns4{display:grid;grid-template-columns:.8fr 1fr 1fr 1fr;gap:8px}
+.btns4 .btn{min-height:54px;font-size:1.05rem;padding:0}
+.custom{display:flex;gap:8px;margin-top:8px}
+input,select{font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 10px;width:100%;min-width:0;max-width:100%}
+.grid2>*{min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.custom input{flex:1}
+.custom .btn{min-height:48px;flex:0 0 auto}
+.done-tag{color:var(--accent);font-weight:700}
+.datebar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:14px}
+.datebar label{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.datebar input{min-height:40px;background:transparent;border:none;padding:0 4px}
+.datebar.other{border-color:var(--gold)}
+.datebar .chip{font-size:.72rem;color:var(--gold);font-weight:700;white-space:nowrap}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info{background:var(--accent-soft);color:var(--text);border-radius:12px;padding:10px 12px;font-size:.88rem}
+.info b{color:var(--accent)}
+.excl-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.excl-item:last-child{border-bottom:none}
+.x{border:none;background:var(--warn-soft);color:var(--warn);width:40px;height:40px;border-radius:10px;font-size:1rem;cursor:pointer}
+.hist-row{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hist-row:last-child{border-bottom:none}
+.hist-row .top{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:6px}
+.hist-row .brk{font-size:.74rem;color:var(--muted);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap}
+.hit{color:var(--accent);font-weight:700}
+.zero{color:var(--muted)}
+.stats4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav.tabs .in{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;max-width:560px}
+nav.tabs button{border:none;background:transparent;color:var(--muted);font:inherit;font-size:.78rem;font-weight:600;
+  min-height:58px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button .ic{font-size:1.25rem;line-height:1}
+nav.tabs button.on{background:var(--accent-soft);color:var(--accent)}
+.view{display:none}.view.on{display:block}
+.toast{z-index:40!important;position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:var(--bg);padding:10px 12px 10px 16px;border-radius:14px;display:flex;align-items:center;gap:12px;
+  opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);font-size:.9rem;z-index:20}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:10px;min-height:36px;padding:0 12px;font:inherit;font-weight:700;cursor:pointer}
+.today-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.today-chips span{background:var(--surface-2);border-radius:99px;padding:4px 10px;font-size:.78rem;font-variant-numeric:tabular-nums}
+nav.tabs .in{grid-template-columns:repeat(4,1fr)}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-nav .icon-btn{width:52px;height:48px;font-size:1.4rem}
+.cal-title{font-weight:700;font-size:1.05rem;text-align:center;line-height:1.2}
+.cal-title small{display:block;font-weight:500;font-size:.75rem;color:var(--muted)}
+.years{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.years::-webkit-scrollbar{display:none}
+.years button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:6px 10px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;min-width:62px;text-align:center}
+.years button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.years button i{display:block;font-style:normal;font-size:.68rem;color:var(--muted);font-weight:500}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dow{font-size:.7rem;text-align:center;color:var(--muted);font-weight:600;padding-bottom:2px}
+.cal .d{aspect-ratio:1;border-radius:10px;border:none;font:inherit;font-size:.88rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:var(--surface-2);color:var(--text);padding:0;line-height:1.1}
+.cal .d small{font-size:.58rem;font-weight:600;opacity:.85}
+.cal .d.full{background:var(--accent);color:var(--on-accent)}
+.cal .d.part{background:var(--accent-soft);color:var(--accent)}
+.cal .d.excl{background:transparent;border:1.5px dashed var(--accent);color:var(--accent)}
+.cal .d.out{background:transparent;color:var(--muted);opacity:.35;cursor:default}
+.cal .d.next{outline:2.5px solid var(--gold);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.75rem;color:var(--muted);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.ptoggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:14px;padding:0 14px;font:inherit;font-weight:600;margin-bottom:8px;cursor:pointer}
+.ptoggle.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.saved{font-size:.72rem;color:var(--accent);margin-top:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.linkbtn{background:none;border:none;color:var(--accent);font:inherit;font-size:.85rem;font-weight:600;padding:8px 0 0;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.onb{position:fixed;inset:0;background:var(--bg);z-index:26;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.onb[hidden]{display:none}
+.onb h1{font-size:1.45rem;margin:6px 0 4px}
+.niat-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--accent);border-radius:99px;font:inherit;font-size:.75rem;font-weight:700;padding:4px 10px;margin-left:6px;cursor:pointer;vertical-align:middle;min-height:30px}
+.banner{background:var(--warn-soft);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:.88rem;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.banner .btn{min-height:42px;font-size:.85rem;flex:0 0 auto}
+.arab{font-size:1.6rem;line-height:2;text-align:center;direction:rtl;font-family:"Amiri","Scheherazade New","Traditional Arabic","Noto Naskh Arabic",serif;margin:10px 0}
+.note{font-size:.8rem;color:var(--muted);background:var(--surface-2);border-radius:12px;padding:10px 12px;margin:12px 0}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:8px 0 16px}
+@media (max-width:360px){.btns4 .btn{font-size:.95rem}.hero-pct{font-size:2.2rem}}
+
+/* ================= GAYA REKA BENTUK ================= */
+:root{
+  --bg:#f4efe4; --surface:#fbf8f1; --surface-2:#ece5d5; --line:#dbd1bd; --line-2:#c9bda4;
+  --text:#1c2521; --muted:#6c6f66; --accent:#1f5c4a; --accent-2:#1f5c4a; --accent-soft:#e2e9df;
+  --on-accent:#f8f4ea; --warn:#9a3f26; --warn-soft:#f2e2d6; --gold:#a8813a; --shadow:none;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111613; --surface:#171d1a; --surface-2:#1f2723; --line:#2b3530; --line-2:#3a4640;
+    --text:#ece6d8; --muted:#99a199; --accent:#86c4a4; --accent-2:#86c4a4; --accent-soft:#1d2c25;
+    --on-accent:#0e1411; --warn:#e3a183; --warn-soft:#32221b; --gold:#d3ae64;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#171d1a; --surface-2:#1f2723; --line:#2b3530; --line-2:#3a4640;
+  --text:#ece6d8; --muted:#99a199; --accent:#86c4a4; --accent-2:#86c4a4; --accent-soft:#1d2c25;
+  --on-accent:#0e1411; --warn:#e3a183; --warn-soft:#32221b; --gold:#d3ae64;
+}
+body,.onb{
+  font-family:var(--sans);
+  background-color:var(--bg);
+}
+.wrap{padding-top:22px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+h1,h2,.hero-pct,.stat b,.prayer .name,.cal-title,.onb h1{font-family:var(--serif);font-optical-sizing:auto}
+header.top{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px;align-items:flex-end}
+header.top h1{font-size:1.5rem;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;gap:8px}
+header.top h1 svg{width:20px;height:20px;color:var(--gold);flex:0 0 auto}
+header.top .sub{font-size:.82rem}
+.saved{color:var(--muted);font-size:.72rem;display:flex;align-items:center;gap:6px}
+.saved::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+.saved.err::before{background:var(--warn)}
+.icon-btn{border-radius:8px;display:grid;place-items:center;color:var(--muted);background:transparent}
+.card{border-radius:var(--r);box-shadow:none;background:var(--surface);padding:18px}
+.card h2{font-size:1.12rem;font-weight:600;letter-spacing:-.01em;margin-bottom:12px}
+.bar{height:4px;border-radius:0;background:var(--line)}
+.bar>span{background:var(--accent);border-radius:0}
+.bar.thin{height:3px}
+.hero-pct{font-size:3.2rem;font-weight:500;color:var(--text);letter-spacing:-.035em}
+.hero-pct small{font-size:.45em;color:var(--muted);margin-left:2px;letter-spacing:0}
+.stats{gap:0 18px;margin-top:16px}
+.stat{background:none;border-radius:0;border-top:1px solid var(--line);padding:10px 0 8px}
+.stat b{font-size:1.4rem;font-weight:500;letter-spacing:-.01em}
+.stat span{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em}
+.est{border-top:1px solid var(--line);font-size:.88rem}
+.btn{border-radius:8px;font-weight:600;letter-spacing:.005em}
+.btn.soft{background:transparent;border:1px solid var(--line-2);color:var(--accent)}
+.btn.warn{background:transparent;border:1px solid var(--line-2);color:var(--warn)}
+.btn.primary{box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.set-grid .btn{min-height:68px}
+.set-grid .btn small{opacity:.8;letter-spacing:.01em}
+.badge{background:none;color:var(--muted);padding:0;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-family:var(--sans)}
+.prayer .name{font-size:1.3rem;font-weight:600;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ar-name{font-family:"Amiri","Traditional Arabic",serif;font-size:1.05rem;color:var(--gold);font-weight:400}
+.prayer .nums b{font-family:var(--serif);font-size:1.25rem;font-weight:500}
+.niat-btn{border-radius:6px;background:transparent;color:var(--accent);border:1px solid var(--line-2);font-family:var(--sans);text-transform:uppercase;letter-spacing:.06em;font-size:.66rem;min-height:28px;margin-left:0}
+.datebar{border-radius:var(--r)}
+input,select,textarea{border-radius:8px!important;background:var(--surface)!important}
+.today-chips span{background:none;border:1px solid var(--line);border-radius:6px}
+.info{background:none;border-left:3px solid var(--accent);border-radius:0;padding:4px 0 4px 12px}
+.note{background:none;border:1px solid var(--line);border-radius:8px}
+.banner{background:var(--warn-soft);border-radius:var(--r);border-left:3px solid var(--warn)}
+.banner .btn{background:var(--surface)}
+.years button{border-radius:6px}
+.years button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.years button.on i{color:inherit;opacity:.8}
+.cal .d{border-radius:6px;font-variant-numeric:tabular-nums}
+.cal .d.part{box-shadow:inset 0 0 0 1px var(--accent)}
+.seg button{border-radius:8px;background:var(--surface)}
+.sheet{border-radius:14px 14px 0 0;border-top:1px solid var(--line)}
+.ptoggle{border-radius:8px}
+.toast{border-radius:8px}
+.x{border-radius:8px;background:transparent;border:1px solid var(--line-2);color:var(--muted)}
+nav.tabs{border-top:1px solid var(--line)}
+nav.tabs button{border-radius:0;min-height:60px;font-weight:600;font-size:.74rem;letter-spacing:.02em;position:relative}
+nav.tabs button.on{background:none;color:var(--accent)}
+nav.tabs button.on::before{content:"";position:absolute;top:-7px;left:28%;right:28%;height:2px;background:var(--accent)}
+footer{font-family:var(--serif);font-style:italic;font-size:.9rem;padding-top:14px}
+footer .tiny{font-family:var(--sans);font-style:normal;display:block;margin-top:4px}
+.hit{color:var(--accent)}
+.onb h1{font-size:1.75rem;font-weight:600;letter-spacing:-.02em}
+.faq{border-top:1px solid var(--line);padding:2px 0}
+.faq:last-of-type{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:600;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--muted);font-weight:500}
+.faq[open] summary::after{content:"–"}
+.faq p{margin:0 0 12px;font-size:.88rem;color:var(--muted)}
+.faq p b{color:var(--text)}
+.drive-chip{margin-top:6px;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:6px;font:inherit;font-size:.72rem;font-weight:600;padding:4px 8px;cursor:pointer}
+.drive-ok{color:var(--accent);font-weight:600}
+.onb .lead{font-family:var(--serif);font-style:italic;font-size:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Penjejak Qada Solat</h1>
+      <div class="sub" id="todayLabel"></div>
+      <div class="saved" id="saveState">Disimpan automatik dalam peranti ini</div>
+      <button class="drive-chip" id="driveChip" data-drive="reconnect" hidden>Google Drive terputus · ketik untuk sambung</button>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Tukar tema"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </header>
+
+  <!-- ===== UTAMA ===== -->
+  <section class="view on" id="v-home">
+    <div class="datebar" id="dateBar">
+      <label for="recDate">Rekod untuk</label>
+      <input type="date" id="recDate">
+      <span class="chip" id="otherChip" hidden>Bukan hari ini</span>
+    </div>
+
+    <div id="backupBanner"></div>
+    <div class="card" id="summary"></div>
+    <div class="card" id="todayCard"></div>
+
+    <div class="set-grid" style="margin-bottom:14px;grid-template-columns:1fr">
+      <button class="btn primary" data-act="set" data-n="1">+1 Set Lengkap<small>Subuh, Zohor, Asar, Maghrib &amp; Isyak serentak</small></button>
+    </div>
+
+    <div id="prayers"></div>
+  </section>
+
+  <!-- ===== KALENDAR ===== -->
+  <section class="view" id="v-cal">
+    <div class="card">
+      <div class="row between"><h2 style="margin:0">Kalendar Qada</h2><span class="tiny muted" id="calStat"></span></div>
+      <p class="small muted" id="calNextTxt" style="margin:6px 0 12px"></p>
+      <button class="btn primary block" data-act="set" data-n="1" style="margin-bottom:14px">✓ Qada 1 hari seterusnya (5 waktu)</button>
+      <div class="years" id="years"></div>
+      <div class="cal-nav">
+        <button class="icon-btn" id="calPrev" aria-label="Bulan sebelum">‹</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button class="icon-btn" id="calNext" aria-label="Bulan seterusnya">›</button>
+      </div>
+      <div class="cal" id="calGrid"></div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>5 waktu selesai</span>
+        <span><i style="background:var(--accent-soft)"></i>Sebahagian</span>
+        <span><i style="background:var(--surface-2)"></i>Belum</span>
+        <span><i style="border:1.5px dashed var(--accent)"></i>Sudah solat (ditolak)</span>
+        <span><i style="outline:2px solid var(--gold);background:transparent"></i>Seterusnya</span>
+      </div>
+      <p class="tiny muted" id="calNote" style="margin:10px 0 0" hidden></p>
+      <p class="tiny muted" style="margin:10px 0 0">Ketik mana-mana tarikh untuk tanda waktu yang sudah diqada. Qada diisi mengikut turutan, bermula dari hari paling awal.</p>
+    </div>
+  </section>
+
+  <!-- ===== SEJARAH ===== -->
+  <section class="view" id="v-hist">
+    <div class="card">
+      <h2>Konsistensi</h2>
+      <div class="stats4" id="histStats"></div>
+    </div>
+    <div class="card">
+      <div class="row between"><h2 style="margin:0">14 Hari Terkini</h2><span class="tiny muted">Ketik baris untuk sunting</span></div>
+      <div id="histList" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- ===== TETAPAN ===== -->
+  <section class="view" id="v-set">
+    <div class="card">
+      <h2>Kalkulator Tarikh</h2>
+      <div class="grid2">
+        <div class="field"><label for="sGender">Jantina</label><select id="sGender"><option value="L">Lelaki</option><option value="P">Perempuan</option></select></div>
+        <div class="field"><label for="sDob">Tarikh lahir</label><input type="date" id="sDob"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="sBaligh">Mula wajib / baligh</label><input type="date" id="sBaligh"></div>
+        <div class="field"><label for="sEnd">Tarikh akhir kiraan</label><input type="date" id="sEnd"></div>
+      </div>
+      <button class="linkbtn" id="sEst" style="margin:-6px 0 12px">Anggar tarikh baligh dari tarikh lahir</button>
+      <div id="sFem" hidden>
+        <h2 style="margin-top:6px">Haid &amp; nifas</h2>
+        <div class="grid2">
+          <div class="field"><label for="sHaid">Purata hari haid sebulan</label><input type="number" id="sHaid" min="0" max="15" inputmode="numeric"></div>
+          <div class="field"><label for="sNifas">Jumlah hari nifas</label><input type="number" id="sNifas" min="0" inputmode="numeric"></div>
+        </div>
+      </div>
+      <h2 style="margin-top:6px">Tolak tempoh sudah solat penuh</h2>
+      <div id="exclList" class="small"></div>
+      <div class="grid2" style="margin-top:8px">
+        <div class="field"><label for="eFrom">Dari</label><input type="date" id="eFrom"></div>
+        <div class="field"><label for="eTo">Hingga</label><input type="date" id="eTo"></div>
+      </div>
+      <button class="btn soft block" id="addExcl" style="margin-bottom:12px">+ Tambah tempoh</button>
+      <div class="grid2">
+        <div class="field"><label for="sExtra">Tolak hari tambahan</label><input type="number" id="sExtra" min="0" inputmode="numeric"></div>
+        <div class="field"><label for="sManual">Sasaran manual (0 = auto)</label><input type="number" id="sManual" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="info" id="calcPreview"></div>
+    </div>
+
+    <div class="card">
+      <h2>Paparan</h2>
+      <div class="field"><label for="sTheme">Tema</label>
+        <select id="sTheme"><option value="auto">Ikut peranti</option><option value="light">Cerah</option><option value="dark">Gelap</option></select>
+      </div>
+      <button class="btn primary block" id="saveSettings">Kira Semula &amp; Simpan</button>
+    </div>
+
+    <div class="card" id="driveCard" hidden>
+      <h2>Sandaran automatik ke Google Drive</h2>
+      <p class="small muted" style="margin-top:0">Rekod disimpan secara automatik ke Google Drive anda sendiri, dalam fail <b>qada-solat-sandaran.json</b>. Jika tukar telefon atau laptop, buka laman ini, sambung akaun Google yang sama dan tekan <b>Pulihkan</b>. App ini hanya boleh mengakses fail yang dibuatnya sendiri, bukan fail lain dalam Drive anda.</p>
+      <div class="info" id="driveInfo" style="margin-bottom:12px"></div>
+      <div id="driveBtns" style="display:grid;gap:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Laraskan jumlah selesai</h2>
+      <p class="small muted" style="margin-top:0">Untuk qada yang dibuat sebelum guna app ini, atau untuk memulihkan rekod jika tiada fail sandaran. Jumlah ini tidak dimasukkan ke dalam sejarah harian.</p>
+      <div class="field"><label for="a-all">Semua waktu sekali gus (hari penuh)</label><input type="number" id="a-all" min="0" inputmode="numeric" placeholder="Isi untuk salin ke kelima-lima waktu"></div>
+      <div class="grid2" id="adjGrid"></div>
+      <button class="btn primary block" id="adjSave">Simpan jumlah</button>
+    </div>
+
+    <div class="card">
+      <h2>Sandaran Data</h2>
+      <p class="small muted" style="margin-top:0">Rekod hanya disimpan dalam pelayar peranti ini. Jika telefon atau laptop rosak tanpa sandaran, rekod <b>tidak dapat dipulihkan</b>. Hantar sandaran ke WhatsApp, emel atau Google Drive sendiri sekurang-kurangnya seminggu sekali.</p>
+      <p class="tiny muted" id="storeStatus" style="margin-top:-4px"></p>
+      <div class="grid2">
+        <button class="btn soft" id="exportBtn">Eksport data</button>
+        <button class="btn soft" id="importBtn">Import data</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn warn block" id="resetBtn" style="margin-top:10px">Padam semua kemajuan</button>
+      <button class="btn block" id="restartBtn" style="margin-top:10px;background:transparent">Mula semula dari awal</button>
+    </div>
+
+    <div class="card">
+      <h2>Tentang</h2>
+      <div id="installBox" hidden style="margin-bottom:12px">
+        <button class="btn primary block" id="installBtn">Pasang sebagai app</button>
+      </div>
+      <p class="small muted" id="iosHint" hidden style="margin-top:0">Untuk pasang di iPhone: buka dalam Safari, tekan butang <b>Kongsi</b>, kemudian <b>Add to Home Screen</b>.</p>
+      <h2 style="font-size:1rem;margin:4px 0 4px">Jika berlaku masalah</h2>
+      <details class="faq"><summary>Telefon atau laptop rosak, hilang atau ditukar</summary>
+        <p>Buka laman ini di peranti baharu, pergi ke <b>Tetapan → Import data</b>, dan pilih fail sandaran terakhir (cari dalam WhatsApp, emel atau Drive tempat anda menghantarnya). Semua rekod akan kembali seperti pada tarikh sandaran itu.</p></details>
+      <details class="faq"><summary>Tiada fail sandaran langsung</summary>
+        <p>Rekod tidak dapat dipulihkan kerana app ini tidak menyimpan data di pelayan. Isi semula tetapan, kemudian masukkan anggaran jumlah yang sudah diqada dalam <b>Laraskan jumlah selesai</b>.</p></details>
+      <details class="faq"><summary>Tukar pelayar atau padam data pelayar</summary>
+        <p>Setiap pelayar (Chrome, Safari, Samsung Internet) menyimpan data secara berasingan. Eksport dari pelayar lama dan import di pelayar baharu. Memadam "data laman" atau "cookies" untuk laman ini akan memadam rekod.</p></details>
+      <details class="faq"><summary>Pengguna iPhone / iPad</summary>
+        <p>Safari boleh memadam data laman yang tidak dibuka selama 7 hari. Pasang app ke Home Screen (Kongsi → Add to Home Screen) untuk mengelakkannya, dan tetap buat sandaran.</p></details>
+      <details class="faq"><summary>Mod inkognito / peribadi</summary>
+        <p>Data dipadam apabila tab ditutup. Jangan guna mod inkognito untuk app ini.</p></details>
+      <div class="note">
+        <p><b>Privasi.</b> Data disimpan dalam pelayar peranti anda. Jika anda memilih sandaran Google Drive, salinannya disimpan dalam Google Drive anda sendiri. Tiada data dihantar ke pelayan pemilik laman ini. <a href="privasi.html" style="color:var(--accent)">Dasar privasi</a></p>
+        <p><b>Penafian.</b> Aplikasi ini alat bantu kiraan sahaja. Kaedah mengira qada (termasuk hari haid, nifas, musafir atau sakit) boleh berbeza mengikut keadaan. Sila rujuk ustaz atau pejabat agama untuk panduan hukum.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Semoga Allah menerima setiap sujud yang diganti.<br><span class="tiny">Alat bantu kiraan sahaja · Data kekal dalam peranti anda</span></footer>
+</div>
+
+<nav class="tabs"><div class="in">
+  <button data-tab="home" class="on"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Utama</button>
+  <button data-tab="cal"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Kalendar</button>
+  <button data-tab="hist"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10M3 20.5h18"/></svg></span>Sejarah</button>
+  <button data-tab="set"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span>Tetapan</button>
+</div></nav>
+
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="sheet-bg" id="dataBg" style="z-index:33"><div class="sheet" role="dialog" aria-modal="true">
+  <div class="row between" style="margin-bottom:8px"><h2 style="margin:0;font-size:1.1rem" id="dataTitle"></h2><button class="x" id="dataClose" aria-label="Tutup">✕</button></div>
+  <p class="small muted" id="dataHint" style="margin:0 0 10px"></p>
+  <textarea id="dataText" spellcheck="false" style="width:100%;min-height:200px;font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical"></textarea>
+  <button class="btn primary block" id="dataShare" style="margin-top:10px" hidden>Hantar fail sandaran (WhatsApp, emel, Drive)</button>
+  <div class="grid2" style="margin-top:10px" id="dataBtns">
+    <button class="btn soft" id="dataDl">Muat turun fail</button>
+    <button class="btn primary" id="dataAction"></button>
+  </div>
+</div></div>
+<div class="sheet-bg" id="askBg" style="z-index:36"><div class="sheet" role="alertdialog" aria-modal="true">
+  <p id="askMsg" style="white-space:pre-line;margin:4px 0 16px"></p>
+  <div class="grid2"><button class="btn" id="askNo">Batal</button><button class="btn primary" id="askYes">Teruskan</button></div>
+</div></div>
+<div class="sheet-bg" id="niatBg" style="z-index:34"><div class="sheet" role="dialog" aria-modal="true" id="niatSheet"></div></div>
+
+<!-- ===== SKRIN PERMULAAN ===== -->
+<div class="onb" id="onb" hidden>
+  <div class="wrap">
+    <div style="text-align:center;margin:8px 0 18px">
+      <img src="icon.svg" alt="" width="64" height="64" style="border-radius:16px" onerror="this.remove()">
+      <h1>Penjejak Qada Solat</h1>
+      <p class="muted lead" style="margin:0">Kira dan jejak solat fardu yang perlu diganti, sehari demi sehari.</p>
+    </div>
+    <div class="card">
+      <h2>1. Maklumat diri</h2>
+      <div class="field"><label>Jantina</label><div class="seg" id="oGender"><button type="button" data-g="L">Lelaki</button><button type="button" data-g="P">Perempuan</button></div></div>
+      <div class="field" style="margin-bottom:0"><label for="oDob">Tarikh lahir</label><input type="date" id="oDob"></div>
+    </div>
+    <div class="card">
+      <h2>2. Tempoh solat yang tertinggal</h2>
+      <div class="field"><label for="oBaligh">Tarikh mula wajib solat (baligh)</label><input type="date" id="oBaligh">
+        <button type="button" class="linkbtn" id="oEst">Tidak pasti? Anggar dari tarikh lahir (umur 15 tahun Hijrah)</button></div>
+      <div class="field" style="margin-bottom:0"><label for="oStart">Tarikh mula solat 5 waktu dengan konsisten</label><input type="date" id="oStart">
+        <div class="tiny muted" style="margin-top:4px">Kiraan qada berakhir sehari sebelum tarikh ini. Jika belum konsisten, biarkan tarikh hari ini.</div></div>
+      <div class="field" style="margin:12px 0 0"><label for="oPrev">Sudah qada sebelum ini? Berapa hari penuh (pilihan)</label><input type="number" id="oPrev" min="0" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <div class="card" id="oFem" hidden>
+      <h2>3. Haid &amp; nifas</h2>
+      <p class="small muted" style="margin-top:0">Wanita tidak wajib mengganti solat semasa haid dan nifas. Masukkan anggaran supaya hari tersebut ditolak.</p>
+      <div class="grid2">
+        <div class="field"><label for="oHaid">Purata hari haid sebulan</label><input type="number" id="oHaid" min="0" max="15" inputmode="numeric"></div>
+        <div class="field"><label for="oNifas">Jumlah hari nifas</label><input type="number" id="oNifas" min="0" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div class="info" id="oPreview"></div>
+    <div class="note">
+      <p><b>Privasi.</b> Data disimpan dalam peranti anda sahaja. Tiada pendaftaran diperlukan.</p>
+      <p><b>Penafian.</b> Ini alat bantu kiraan sahaja. Rujuk ustaz atau pejabat agama untuk panduan hukum qada.</p>
+    </div>
+    <button class="btn primary block" id="oGo">Mula Menjejak</button>
+    <button class="btn soft block" id="oDrive" data-drive="restore" style="margin-top:8px" hidden>Pulihkan dari Google Drive</button>
+    <button class="btn block" id="oImport" style="margin:8px 0 24px;background:transparent">Ada fail sandaran? Import di sini</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastUndo" hidden>Buat asal</button></div>
+
+<script>
+(function(){
+'use strict';
+// ===== TETAPAN GOOGLE DRIVE =====
+// Tampal Client ID dari Google Cloud Console di sini (lihat PANDUAN-GOOGLE-DRIVE.txt).
+// Jika dibiarkan kosong, ciri Google Drive disembunyikan dan app berfungsi seperti biasa.
+const GOOGLE_CLIENT_ID='';
+const KEY='qadaSolatTracker.v1';
+const P=[
+  {k:'subuh',n:'Subuh',r:2,ar:'الصبح'},{k:'zohor',n:'Zohor',r:4,ar:'الظهر'},{k:'asar',n:'Asar',r:4,ar:'العصر'},
+  {k:'maghrib',n:'Maghrib',r:3,ar:'المغرب'},{k:'isyak',n:'Isyak',r:4,ar:'العشاء'}
+];
+const DEF={
+  settings:{gender:'L',dob:'',baligh:'',endDate:'',excl:[],extraExcl:0,manualTarget:0,haid:7,nifas:0,theme:'auto',onboarded:false,lastExport:0,drive:{on:false,fileId:'',lastSync:0}},
+  done:{subuh:0,zohor:0,asar:0,maghrib:0,isyak:0},
+  log:{}
+};
+const BULAN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const $=id=>document.getElementById(id);
+
+/* ---------- utiliti tarikh & nombor ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const isDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(toUTC(s));
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function toUTC(s){const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d);}
+function fromUTC(t){const d=new Date(t);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());}
+const addDays=(s,n)=>fromUTC(toUTC(s)+n*864e5);
+const diffDays=(a,b)=>Math.round((toUTC(b)-toUTC(a))/864e5);
+function fmtD(s){if(!isDate(s))return '-';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y;}
+function fmtLong(s){if(!isDate(s))return '-';const [y,m,d]=s.split('-').map(Number);return d+' '+BULAN[m-1]+' '+y;}
+const dayName=s=>HARI[new Date(toUTC(s)).getUTCDay()];
+const num=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- simpanan ---------- */
+function normalize(o){
+  const d=clone(DEF);
+  if(o&&typeof o==='object'){
+    if(o.settings&&typeof o.settings==='object'){
+      for(const k in d.settings){ if(o.settings[k]!==undefined) d.settings[k]=o.settings[k]; }
+      if(!Array.isArray(d.settings.excl)) d.settings.excl=[];
+      d.settings.excl=d.settings.excl.filter(e=>e&&isDate(e.from)&&isDate(e.to));
+      if(d.settings.gender!=='P')d.settings.gender='L';
+      if(o.settings.onboarded===undefined&&isDate(d.settings.baligh)&&isDate(d.settings.endDate))d.settings.onboarded=true;
+      d.settings.onboarded=!!d.settings.onboarded;
+      const dv=d.settings.drive;
+      d.settings.drive=(dv&&typeof dv==='object')?{on:!!dv.on,fileId:typeof dv.fileId==='string'?dv.fileId:'',lastSync:+dv.lastSync||0}:{on:false,fileId:'',lastSync:0};
+    }
+    if(o.done) for(const p of P){ d.done[p.k]=Math.max(0,Math.floor(+o.done[p.k]||0)); }
+    if(o.log&&typeof o.log==='object'){
+      for(const date in o.log){
+        if(!isDate(date)||!o.log[date]) continue;
+        const e={}; let any=false;
+        for(const p of P){ const v=Math.max(0,Math.floor(+o.log[date][p.k]||0)); if(v){e[p.k]=v;any=true;} }
+        if(any) d.log[date]=e;
+      }
+    }
+  }
+  return d;
+}
+let storageOK=true,corruptFound=false;
+try{localStorage.setItem('__qt','1');localStorage.removeItem('__qt');}catch(e){storageOK=false;}
+function load(){
+  let r=null;try{r=localStorage.getItem(KEY);}catch(e){storageOK=false;}
+  if(r){try{return normalize(JSON.parse(r));}catch(e){try{localStorage.setItem(KEY+'.rosak.'+Date.now(),r);}catch(_){}corruptFound=true;}}
+  return clone(DEF);
+}
+function save(){saveLocal();scheduleSync();}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({app:'qada-solat',version:1,savedAt:new Date().toISOString(),settings:S.settings,done:S.done,log:S.log}));const n=new Date();$('saveState').textContent='Disimpan · '+pad(n.getHours())+':'+pad(n.getMinutes());$('saveState').classList.remove('err');}catch(e){$('saveState').textContent='Gagal menyimpan';$('saveState').classList.add('err');toast('Gagal menyimpan ke storan pelayar');}}
+
+let S=load();
+let undoStack=[];
+let recDate=todayStr();
+
+/* ---------- kiraan ---------- */
+function mergedExcl(s){
+  if(!isDate(s.baligh)||!isDate(s.endDate)) return [];
+  const lo=toUTC(s.baligh),hi=toUTC(s.endDate);
+  const iv=s.excl.map(e=>[Math.max(lo,toUTC(e.from)),Math.min(hi,toUTC(e.to))]).filter(a=>a[0]<=a[1]).sort((a,b)=>a[0]-b[0]);
+  const out=[];
+  for(const a of iv){ const l=out[out.length-1]; if(l&&a[0]<=l[1]+864e5) l[1]=Math.max(l[1],a[1]); else out.push(a.slice()); }
+  return out;
+}
+function calc(s){
+  const base=(isDate(s.baligh)&&isDate(s.endDate))?Math.max(0,diffDays(s.baligh,s.endDate)+1):0;
+  const ex=mergedExcl(s).reduce((t,a)=>t+Math.round((a[1]-a[0])/864e5)+1,0);
+  const extra=Math.max(0,Math.floor(+s.extraExcl||0));
+  const fem=s.gender==='P';
+  const haidPM=Math.min(15,Math.max(0,+s.haid||0));
+  const haid=fem?Math.round(Math.max(0,base-ex)/30.4375*haidPM):0;
+  const nifas=fem?Math.max(0,Math.floor(+s.nifas||0)):0;
+  const auto=Math.max(0,base-ex-extra-haid-nifas);
+  const manual=Math.max(0,Math.floor(+s.manualTarget||0));
+  return {base,ex,extra,haid,nifas,auto,target:manual>0?manual:auto,manual};
+}
+const target=()=>calc(S.settings).target;
+function dayTotal(date){const e=S.log[date];return e?P.reduce((a,p)=>a+(e[p.k]||0),0):0;}
+function streak(){let d=todayStr();if(!dayTotal(d))d=addDays(d,-1);let n=0;while(dayTotal(d)>0){n++;d=addDays(d,-1);}return n;}
+function bestStreak(){
+  const ks=Object.keys(S.log).filter(k=>dayTotal(k)>0).sort();let best=0,cur=0,prev=null;
+  for(const k of ks){cur=(prev&&diffDays(prev,k)===1)?cur+1:1;best=Math.max(best,cur);prev=k;}return best;
+}
+function avgDaily(){
+  const ks=Object.keys(S.log).filter(k=>dayTotal(k)>0).sort();
+  if(!ks.length) return {avg:0,days:0,active:0,sum:0};
+  const t=todayStr();const first=ks[0];
+  const days=Math.max(1,diffDays(first,t)+1);
+  const sum=ks.reduce((a,k)=>a+dayTotal(k),0);
+  return {avg:sum/days,days,active:ks.length,sum};
+}
+
+/* ---------- tindakan ---------- */
+function apply(deltas,label){
+  const T=target();const date=recDate;
+  const entry=S.log[date]||{};const applied={},logApplied={};const full=[];
+  for(const k in deltas){
+    let d=Math.trunc(deltas[k]);if(!d)continue;
+    if(d>0){d=Math.min(d,T-S.done[k]);if(d<=0){full.push(P.find(p=>p.k===k).n);continue;}}
+    else d=Math.max(d,-S.done[k]);
+    if(!d)continue;
+    S.done[k]+=d;applied[k]=d;
+    const before=entry[k]||0;const after=Math.max(0,before+d);
+    entry[k]=after;logApplied[k]=after-before;
+  }
+  if(!Object.keys(applied).length){toast(full.length?('Sudah selesai: '+full.join(', ')):'Tiada perubahan');return;}
+  setLog(date,entry);
+  undoStack.push({date,applied,logApplied});if(undoStack.length>50)undoStack.shift();
+  save();render();
+  const tot=Object.values(applied).reduce((a,b)=>a+b,0);
+  toast(label||((tot>0?'+':'')+tot+' waktu direkod'),true);
+  if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))try{navigator.vibrate(12);}catch(e){}
+}
+function setLog(date,entry){
+  for(const k in entry) if(!entry[k]) delete entry[k];
+  if(Object.keys(entry).length) S.log[date]=entry; else delete S.log[date];
+}
+function undo(){
+  const u=undoStack.pop();if(!u)return;
+  const entry=S.log[u.date]||{};
+  for(const k in u.applied){S.done[k]=Math.max(0,S.done[k]-u.applied[k]);}
+  for(const k in u.logApplied){entry[k]=Math.max(0,(entry[k]||0)-u.logApplied[k]);}
+  setLog(u.date,entry);save();render();toast('Dibuat asal');
+}
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg,withUndo){
+  $('toastMsg').textContent=msg;$('toastUndo').hidden=!withUndo;
+  $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),withUndo?4000:2200);
+}
+$('toastUndo').onclick=()=>{$('toast').classList.remove('on');undo();};
+
+/* ---------- paparan ---------- */
+function render(){
+  const s=S.settings;const T=target();const t=todayStr();
+  $('todayLabel').textContent=dayName(t)+', '+fmtLong(t);
+  $('recDate').value=recDate;$('recDate').max=t;
+  const other=recDate!==t;$('otherChip').hidden=!other;$('dateBar').classList.toggle('other',other);
+
+  // ringkasan
+  const totalTarget=T*5;
+  const done=P.reduce((a,p)=>a+Math.min(S.done[p.k],T),0);
+  const rem=Math.max(0,totalTarget-done);
+  const rakDone=P.reduce((a,p)=>a+Math.min(S.done[p.k],T)*p.r,0);
+  const rakTotal=P.reduce((a,p)=>a+T*p.r,0);
+  const pct=totalTarget?done/totalTarget*100:0;
+  const av=avgDaily();
+  // peringatan sandaran
+  const le=+s.lastExport||0;const since=le?Math.floor((Date.now()-le)/864e5):null;
+  $('backupBanner').innerHTML=!storageOK?`<div class="banner"><span><b>Rekod tidak dapat disimpan.</b> Pelayar ini menyekat storan (mungkin mod inkognito). Buka laman ini dalam tab biasa.</span></div>`
+    :(done>0&&(!le||since>=7))?`<div class="banner"><span>${le?'Sudah '+since+' hari sejak sandaran terakhir.':'Anda belum membuat sandaran.'} Jika telefon rosak atau hilang, rekod tanpa sandaran tidak dapat dipulihkan.</span><button class="btn warn" data-act="backup">Sandar</button></div>`:'';
+  let estAvg='Belum cukup data';
+  if(!rem) estAvg='Selesai';
+  else if(av.avg>0){const d=Math.ceil(rem/av.avg);estAvg=fmtLong(addDays(t,d))+' <span class="muted small">('+num(d)+' hari)</span>';}
+  $('summary').innerHTML=`
+    <div class="row between" style="align-items:flex-end">
+      <div><div class="small muted">Kemajuan keseluruhan</div><div class="hero-pct">${pct<10&&pct>0?pct.toFixed(2):pct.toFixed(1)}<small>%</small></div></div>
+      <div class="small muted" style="text-align:right">${num(done)} / ${num(totalTarget)}<br>waktu</div>
+    </div>
+    <div class="bar" style="margin-top:12px"><span style="width:${Math.min(100,pct)}%"></span></div>
+    <div class="stats">
+      <div class="stat"><b>${num(done)}</b><span>Waktu selesai</span></div>
+      <div class="stat"><b>${num(rem)}</b><span>Baki waktu</span></div>
+      <div class="stat"><b>${num(rakDone)}</b><span>Rakaat selesai</span></div>
+      <div class="stat"><b>${num(rakTotal-rakDone)}</b><span>Baki rakaat</span></div>
+    </div>
+    <div class="est">
+      <div><span class="muted">Anggaran siap ikut purata${av.avg?' ('+(av.avg>=10?Math.round(av.avg):av.avg.toFixed(1))+' waktu/hari)':''}</span><b>${estAvg}</b></div>
+    </div>`;
+
+  // hari ini / tarikh dipilih
+  const dt=dayTotal(recDate);const e=S.log[recDate]||{};
+  $('todayCard').innerHTML=`
+    <div class="row between"><h2 style="margin:0">${other?'Rekod '+fmtLong(recDate):'Hari ini'}</h2>
+      <span style="font-variant-numeric:tabular-nums"><b>${num(dt)}</b> waktu</span></div>
+    <div class="today-chips">${P.map(p=>`<span>${p.n} ${e[p.k]||0}</span>`).join('')}</div>`;
+
+  // kad waktu
+  $('prayers').innerHTML=P.map(p=>{
+    const d=Math.min(S.done[p.k],T);const r=Math.max(0,T-S.done[p.k]);const pp=T?d/T*100:0;
+    return `<div class="card prayer">
+      <div class="head"><div class="name">${p.n}<span class="ar-name" lang="ar">${p.ar}</span><span class="badge">${p.r} rakaat</span><button class="niat-btn" data-niat="${p.k}">Niat</button></div>
+        <div class="nums">${r?`Baki <b>${num(r)}</b>`:'<span class="done-tag">Selesai ✓</span>'}</div></div>
+      <div class="bar thin" style="margin-top:10px"><span style="width:${pp}%"></span></div>
+      <div class="meta"><span>${num(d)} / ${num(T)} selesai</span><span>${pp.toFixed(1)}%</span></div>
+      <div class="btns4">
+        <button class="btn warn" data-act="one" data-k="${p.k}" data-n="-1" aria-label="Tolak 1 ${p.n}">−1</button>
+        <button class="btn primary" data-act="one" data-k="${p.k}" data-n="1">+1</button>
+        <button class="btn soft" data-act="one" data-k="${p.k}" data-n="5">+5</button>
+        <button class="btn soft" data-act="one" data-k="${p.k}" data-n="20">+20</button>
+      </div>
+      <div class="custom">
+        <input type="number" inputmode="numeric" placeholder="Jumlah lain, cth 7 atau -3" id="c-${p.k}" aria-label="Nombor tersuai ${p.n}">
+        <button class="btn soft" data-act="custom" data-k="${p.k}">Tambah</button>
+      </div>
+    </div>`;}).join('');
+
+  renderHistory();
+  renderCal();
+  renderDrive();
+  if(sheetDate)renderSheet();
+}
+
+/* ---------- kalendar ---------- */
+const BULAN_P=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const DOW=['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'];
+let calY=null,calM=null,sheetDate=null;
+const rangeOK=()=>isDate(S.settings.baligh)&&isDate(S.settings.endDate)&&toUTC(S.settings.endDate)>=toUTC(S.settings.baligh);
+// bilangan hari yang dikira (tanpa tempoh ditolak) dari baligh hingga tarikh
+function cnt(date){
+  const s=S.settings;if(!rangeOK())return 0;
+  const lo=toUTC(s.baligh),hi=toUTC(s.endDate);let t=toUTC(date);
+  if(t<lo)return 0;if(t>hi)t=hi;
+  let n=Math.round((t-lo)/864e5)+1;
+  for(const a of mergedExcl(s)){if(a[0]>t)break;n-=Math.round((Math.min(a[1],t)-a[0])/864e5)+1;}
+  return n;
+}
+function dayInfo(date){
+  const s=S.settings;if(!rangeOK())return {type:'out'};
+  const t=toUTC(date);if(t<toUTC(s.baligh)||t>toUTC(s.endDate))return {type:'out'};
+  if(mergedExcl(s).some(a=>t>=a[0]&&t<=a[1]))return {type:'excl'};
+  const idx=cnt(date);if(idx>target())return {type:'out'};
+  const c=P.filter(p=>S.done[p.k]>=idx).length;
+  return {type:c===5?'full':c?'part':'none',idx,c};
+}
+function dateOfIdx(i){
+  const s=S.settings;let t=toUTC(s.baligh)+(i-1)*864e5;
+  for(const a of mergedExcl(s)){if(a[0]<=t)t+=a[1]-a[0]+864e5;else break;}
+  return fromUTC(t);
+}
+const minDone=()=>Math.min(...P.map(p=>S.done[p.k]));
+function nextIdx(){const T=target();const m=minDone();return m<T?m+1:null;}
+function jumpToNext(){
+  if(!rangeOK())return;const i=nextIdx();
+  const d=i?dateOfIdx(i):S.settings.endDate;calY=+d.slice(0,4);calM=+d.slice(5,7)-1;
+}
+function clampCal(){
+  const s=S.settings;const y0=+s.baligh.slice(0,4),m0=+s.baligh.slice(5,7)-1,y1=+s.endDate.slice(0,4),m1=+s.endDate.slice(5,7)-1;
+  if(calY===null||calY*12+calM<y0*12+m0){calY=y0;calM=m0;}
+  if(calY*12+calM>y1*12+m1){calY=y1;calM=m1;}
+}
+function renderCal(){
+  if(!rangeOK()){$('calGrid').innerHTML='<p class="muted small">Tetapkan tarikh baligh dan tarikh akhir dahulu.</p>';return;}
+  clampCal();
+  const s=S.settings;const T=target();const md=Math.min(minDone(),T);const ni=nextIdx();
+  const nd=ni?dateOfIdx(ni):null;
+  $('calNextTxt').innerHTML=nd?`Hari seterusnya untuk diqada: <b>${dayName(nd)}, ${fmtLong(nd)}</b> (hari ke-${num(ni)})`:'Alhamdulillah, semua hari telah diqada sepenuhnya.';
+  $('calStat').textContent=num(md)+' / '+num(T)+' hari penuh';
+  // tahun
+  const y0=+s.baligh.slice(0,4),y1=+s.endDate.slice(0,4);let yh='';
+  for(let y=y0;y<=y1;y++){
+    const lo=Math.min(T,cnt((y-1)+'-12-31')),hi=Math.min(T,cnt(y+'-12-31'));
+    const tot=hi-lo,full=Math.max(0,Math.min(md,hi)-lo);
+    const pc=tot?Math.floor(full/tot*100):100;
+    yh+=`<button data-year="${y}" class="${y===calY?'on':''}">${y}<i>${pc===100?'✓ ':''}${pc}%</i></button>`;
+  }
+  $('years').innerHTML=yh;
+  // bulan
+  const first=calY+'-'+pad(calM+1)+'-01';
+  const dim=new Date(Date.UTC(calY,calM+1,0)).getUTCDate();
+  const wd=(new Date(toUTC(first)).getUTCDay()+6)%7;
+  let g=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<wd;i++)g+='<div></div>';
+  let mFull=0,mTot=0;
+  for(let d=1;d<=dim;d++){
+    const ds=calY+'-'+pad(calM+1)+'-'+pad(d);const inf=dayInfo(ds);
+    if(inf.idx){mTot++;if(inf.type==='full')mFull++;}
+    const isNext=ni&&inf.idx===ni;
+    const sub=inf.type==='part'?`<small>${inf.c}/5</small>`:inf.type==='full'?'<small>✓</small>':inf.type==='excl'?'<small>solat</small>':'';
+    g+=`<button class="d ${inf.type}${isNext?' next':''}" data-day="${ds}" ${inf.type==='out'?'tabindex="-1"':''}>${d}${sub}</button>`;
+  }
+  $('calGrid').innerHTML=g;
+  $('calTitle').innerHTML=`${BULAN_P[calM]} ${calY}<small>${mTot?mFull+' / '+mTot+' hari penuh':'Di luar tempoh qada'}</small>`;
+  const allDays=cnt(s.endDate);
+  if(T<allDays&&T>0){$('calNote').hidden=false;$('calNote').textContent=`Kalendar ditandakan sehingga ${fmtLong(dateOfIdx(T))} sahaja, kerana ${num(allDays-T)} hari telah ditolak secara anggaran (haid, nifas atau hari tambahan). Jumlah qada tetap tepat.`;}
+  else $('calNote').hidden=true;
+  const yon=$('years').querySelector('.on');
+  if(yon&&$('v-cal').classList.contains('on')){const c=$('years');c.scrollLeft=yon.offsetLeft-c.clientWidth/2+yon.offsetWidth/2;}
+}
+$('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--;}renderCal();};
+$('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++;}renderCal();};
+$('years').onclick=e=>{const b=e.target.closest('[data-year]');if(!b)return;calY=+b.dataset.year;calM=0;
+  const s=S.settings;if(calY===+s.baligh.slice(0,4))calM=+s.baligh.slice(5,7)-1;renderCal();};
+$('calGrid').onclick=e=>{
+  const b=e.target.closest('[data-day]');if(!b)return;const inf=dayInfo(b.dataset.day);
+  if(inf.type==='out')return;
+  if(inf.type==='excl'){toast('Tarikh ini dalam tempoh yang ditolak (sudah solat penuh)');return;}
+  sheetDate=b.dataset.day;renderSheet();$('sheetBg').classList.add('on');
+};
+function closeSheet(){sheetDate=null;$('sheetBg').classList.remove('on');}
+$('sheetBg').onclick=e=>{
+  if(e.target===$('sheetBg')||e.target.closest('[data-close]')){closeSheet();return;}
+  const t=e.target.closest('[data-tog]');if(t){const k=t.dataset.tog;const inf=dayInfo(sheetDate);setDayTo([k],!(S.done[k]>=inf.idx));return;}
+  if(e.target.closest('[data-allon]'))setDayTo(P.map(p=>p.k),true);
+  if(e.target.closest('[data-alloff]'))setDayTo(P.map(p=>p.k),false);
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('askBg').classList.contains('on'))$('askNo').click();else if($('dataBg').classList.contains('on'))closeData();else if(sheetDate)closeSheet();}});
+function renderSheet(){
+  const d=sheetDate;const inf=dayInfo(d);if(!inf.idx){closeSheet();return;}
+  $('sheet').innerHTML=`
+    <div class="row between" style="align-items:flex-start;margin-bottom:6px">
+      <div><div class="tiny muted">Hari ke-${num(inf.idx)} daripada ${num(target())}</div>
+      <h2 style="margin:2px 0 0;font-size:1.15rem">${dayName(d)}, ${fmtLong(d)}</h2></div>
+      <button class="x" data-close aria-label="Tutup">✕</button></div>
+    <p class="small muted" style="margin:4px 0 12px">Ketik waktu untuk tanda sudah atau belum diqada.</p>
+    ${P.map(p=>{const on=S.done[p.k]>=inf.idx;return `<button class="ptoggle ${on?'on':''}" data-tog="${p.k}"><span>${p.n} <span class="tiny" style="opacity:.75">· ${p.r} rakaat</span></span><span>${on?'✓ Sudah qada':'Belum'}</span></button>`;}).join('')}
+    <div class="grid2" style="margin-top:6px"><button class="btn soft" data-allon>✓ Tanda 5 waktu</button><button class="btn warn" data-alloff>Kosongkan</button></div>`;
+}
+function ask(msg,yesLabel){
+  return new Promise(res=>{
+    $('askMsg').textContent=msg;$('askYes').textContent=yesLabel||'Teruskan';$('askBg').classList.add('on');
+    const done=v=>{$('askBg').classList.remove('on');$('askYes').onclick=$('askNo').onclick=null;res(v);};
+    $('askYes').onclick=()=>done(true);$('askNo').onclick=()=>done(false);
+  });
+}
+async function setDayTo(keys,on){
+  const idx=dayInfo(sheetDate).idx;if(!idx)return;
+  const d={},big=[];
+  for(const k of keys){
+    const cur=S.done[k];const want=on?Math.max(cur,idx):Math.min(cur,idx-1);
+    if(want!==cur){d[k]=want-cur;if(Math.abs(want-cur)>1)big.push('• '+P.find(p=>p.k===k).n+': '+(want>cur?'+':'')+num(want-cur)+' waktu');}
+  }
+  if(!Object.keys(d).length){toast(on?'Sudah ditanda':'Sudah kosong');return;}
+  if(big.length&&!(await ask((on?'Qada diisi mengikut turutan, jadi semua hari SEBELUM tarikh ini juga akan ditanda selesai:\n\n':'Semua hari SELEPAS tarikh ini juga akan dikosongkan:\n\n')+big.join('\n')+'\n\nTeruskan?')))return;
+  apply(d,on?'Ditanda selesai · '+fmtD(sheetDate):'Dikosongkan · '+fmtD(sheetDate));
+}
+
+function renderHistory(){
+  const t=todayStr();
+  const av=avgDaily();
+  let max14=1,act14=0;for(let i=0;i<14;i++){const v=dayTotal(addDays(t,-i));max14=Math.max(max14,v);if(v)act14++;}
+  const rows=[];
+  for(let i=0;i<14;i++){
+    const d=addDays(t,-i);const tot=dayTotal(d);
+    const e=S.log[d]||{};
+    rows.push(`<div class="hist-row" data-date="${d}">
+      <div class="top"><span><b>${dayName(d)}</b> <span class="muted">${fmtD(d)}</span>${i===0?' <span class="badge">Hari ini</span>':''}</span>
+        <span class="${tot?'hit':'zero'}">${num(tot)} waktu</span></div>
+      <div class="bar thin"><span style="width:${tot/max14*100}%"></span></div>
+      ${tot?`<div class="brk">${P.map(p=>`<span>${p.n.slice(0,3)} ${e[p.k]||0}</span>`).join('')}</div>`:''}
+    </div>`);
+  }
+  $('histList').innerHTML=rows.join('');
+  const st=streak();
+  $('histStats').innerHTML=`
+    <div class="stat"><b>${st} hari</b><span>Rentetan semasa</span></div>
+    <div class="stat"><b>${bestStreak()} hari</b><span>Rentetan terbaik</span></div>
+    <div class="stat"><b>${av.avg?(av.avg>=10?num(av.avg):av.avg.toFixed(1)):0}</b><span>Purata waktu / hari</span></div>
+    <div class="stat"><b>${act14} / 14</b><span>Hari aktif (14 hari)</span></div>
+    <div class="stat"><b>${num(av.active)}</b><span>Jumlah hari aktif</span></div>
+    <div class="stat"><b>${num(av.sum)}</b><span>Waktu dalam log</span></div>`;
+}
+
+/* ---------- tetapan ---------- */
+let draftExcl=[];
+function fillSettings(){
+  const s=S.settings;
+  $('sDob').value=s.dob||'';$('sBaligh').value=s.baligh||'';$('sEnd').value=s.endDate||'';
+  $('sGender').value=s.gender;$('sHaid').value=s.haid;$('sNifas').value=s.nifas||0;$('sFem').hidden=s.gender!=='P';
+  $('sExtra').value=s.extraExcl||0;$('sManual').value=s.manualTarget||0;
+  $('sTheme').value=s.theme||'auto';
+  draftExcl=clone(s.excl);renderExcl();preview();if($('a-all'))fillAdj();
+}
+function readDraft(){
+  return {gender:$('sGender').value,haid:Math.min(15,Math.max(0,+$('sHaid').value||0)),nifas:Math.max(0,Math.floor(+$('sNifas').value||0)),
+    dob:$('sDob').value,baligh:$('sBaligh').value,endDate:$('sEnd').value,excl:draftExcl,
+    extraExcl:Math.max(0,Math.floor(+$('sExtra').value||0)),manualTarget:Math.max(0,Math.floor(+$('sManual').value||0)),
+    theme:$('sTheme').value};
+}
+function renderExcl(){
+  $('exclList').innerHTML=draftExcl.length?draftExcl.map((e,i)=>`<div class="excl-item"><span>${fmtD(e.from)} – ${fmtD(e.to)} <span class="muted">(${diffDays(e.from,e.to)+1} hari)</span></span><button class="x" data-rm="${i}" aria-label="Buang tempoh">✕</button></div>`).join('')
+    :'<div class="muted tiny">Tiada tempoh ditolak. Tambah tempoh dalam julat kiraan yang anda sudah solat penuh (contohnya tahun yang anda solat dengan konsisten).</div>';
+}
+function ageAt(dob,at){
+  if(!isDate(dob)||!isDate(at))return '';
+  const [y1,m1,d1]=dob.split('-').map(Number),[y2,m2,d2]=at.split('-').map(Number);
+  let y=y2-y1,m=m2-m1;if(d2<d1)m--;if(m<0){y--;m+=12;}
+  return y<0?'':y+' tahun '+m+' bulan';
+}
+function preview(){
+  const d=readDraft();const c=calc(d);
+  const age=ageAt(d.dob,d.baligh);
+  let warn='';
+  if(isDate(d.baligh)&&isDate(d.endDate)&&toUTC(d.endDate)<toUTC(d.baligh)) warn='<br><span style="color:var(--warn)">Tarikh akhir mesti selepas tarikh baligh.</span>';
+  $('calcPreview').innerHTML=`${age?'Umur ketika mula wajib: <b>'+age+'</b><br>':''}
+    Jumlah hari (${fmtD(d.baligh)} – ${fmtD(d.endDate)}): <b>${num(c.base)}</b><br>
+    Ditolak: <b>${num(c.ex+c.extra+c.haid+c.nifas)}</b> hari${d.gender==='P'?` <span class="tiny">(haid ≈${num(c.haid)}, nifas ${num(c.nifas)})</span>`:''}<br>
+    Sasaran setiap waktu: <b>${num(c.target)}</b>${c.manual?' (manual)':''}<br>
+    Jumlah keseluruhan: <b>${num(c.target*5)}</b> waktu · ${num(c.target*17)} rakaat${warn}`;
+}
+['sDob','sBaligh','sEnd','sExtra','sManual','sHaid','sNifas','sGender'].forEach(id=>$(id).addEventListener('input',preview));
+$('sGender').addEventListener('change',()=>{$('sFem').hidden=$('sGender').value!=='P';preview();});
+// anggaran baligh: 15 tahun Hijrah ≈ 5,316 hari
+const estBaligh=dob=>isDate(dob)?addDays(dob,Math.round(15*354.367)):'';
+$('sEst').onclick=()=>{const v=estBaligh($('sDob').value);if(!v){toast('Masukkan tarikh lahir dahulu');return;}$('sBaligh').value=v;preview();toast('Anggaran baligh: '+fmtD(v));};
+$('addExcl').onclick=()=>{
+  const f=$('eFrom').value,t=$('eTo').value;
+  if(!isDate(f)||!isDate(t)){toast('Pilih tarikh Dari dan Hingga');return;}
+  if(toUTC(t)<toUTC(f)){toast('Tarikh Hingga mesti selepas Dari');return;}
+  draftExcl.push({from:f,to:t});$('eFrom').value='';$('eTo').value='';renderExcl();preview();
+};
+$('exclList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;draftExcl.splice(+b.dataset.rm,1);renderExcl();preview();};
+$('saveSettings').onclick=()=>{
+  const d=readDraft();
+  if(!isDate(d.baligh)||!isDate(d.endDate)){toast('Tarikh baligh dan tarikh akhir diperlukan');return;}
+  if(toUTC(d.endDate)<toUTC(d.baligh)){toast('Tarikh akhir mesti selepas tarikh baligh');return;}
+  S.settings=Object.assign({},S.settings,d);applyTheme();save();render();fillSettings();toast('Tetapan disimpan · sasaran '+num(target())+' setiap waktu');
+};
+
+/* ---------- tema ---------- */
+function applyTheme(){
+  const t=S.settings.theme;
+  if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);
+  else document.documentElement.removeAttribute('data-theme');
+  const dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').content=dark?'#151f1c':'#0f5e4a';
+}
+$('themeBtn').onclick=()=>{
+  const cur=S.settings.theme;const dark=cur==='dark'||(cur!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  S.settings.theme=dark?'light':'dark';$('sTheme').value=S.settings.theme;applyTheme();save();
+};
+
+/* ---------- sandaran ---------- */
+const exportJSON=()=>JSON.stringify({app:'qada-solat',version:1,exportedAt:new Date().toISOString(),settings:S.settings,done:S.done,log:S.log},null,2);
+function markExported(){S.settings.lastExport=Date.now();save();render();}
+$('exportBtn').onclick=()=>openData('copy');
+$('dataDl').onclick=()=>{
+  try{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJSON()],{type:'application/json'}));
+    a.download='qada-solat-'+todayStr()+'.json';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+    markExported();toast('Fail sandaran dimuat turun');
+  }catch(e){toast('Muat turun gagal. Gunakan "Salin teks".');}
+};
+$('importBtn').onclick=()=>openData('paste');
+$('importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{$('importFile').value='';importText(r.result);};
+  r.readAsText(f);
+};
+async function importText(txt){
+  let n;
+  try{const o=JSON.parse(txt);if(!o||typeof o!=='object'||(!o.done&&!o.log))throw 0;n=normalize(o);}
+  catch(err){toast('Data JSON tidak sah');return;}
+  const tot=P.reduce((a,p)=>a+n.done[p.k],0);
+  if(!(await ask('Gantikan data semasa dengan sandaran ini?\n\nJumlah selesai: '+num(tot)+' waktu\nHari dalam log: '+Object.keys(n.log).length,'Gantikan')))return;
+  if(isDate(n.settings.baligh)&&isDate(n.settings.endDate))n.settings.onboarded=true;
+  n.settings.lastExport=Date.now();
+  n.settings.drive=Object.assign({},S.settings.drive);
+  S=n;undoStack=[];save();applyTheme();fillSettings();jumpToNext();render();closeData();showOnb(false);toast('Data berjaya diimport');
+}
+let dataMode='';
+function openData(mode){
+  dataMode=mode;const t=$('dataText');
+  if(mode==='copy'){
+    $('dataTitle').textContent='Eksport data';
+    $('dataHint').textContent='Muat turun fail sandaran, atau salin teks di bawah dan simpan (contohnya hantar ke WhatsApp sendiri atau Notes). Gunakan Import untuk pulihkan di telefon lain.';
+    t.value=exportJSON();t.readOnly=true;$('dataAction').textContent='Salin teks';
+    $('dataDl').hidden=false;$('dataBtns').style.gridTemplateColumns='';$('dataShare').hidden=!canShareFile();
+  }else{
+    $('dataTitle').textContent='Import data';
+    $('dataHint').innerHTML='Tampal teks sandaran di bawah, atau <a href="#" id="pickFile" style="color:var(--accent);font-weight:600">pilih fail .json</a>.';
+    t.value='';t.readOnly=false;$('dataAction').textContent='Import';
+    $('dataDl').hidden=true;$('dataBtns').style.gridTemplateColumns='1fr';$('dataShare').hidden=true;
+  }
+  $('dataBg').classList.add('on');
+}
+function closeData(){$('dataBg').classList.remove('on');}
+$('dataClose').onclick=closeData;
+$('dataBg').addEventListener('click',e=>{
+  if(e.target===$('dataBg'))closeData();
+  if(e.target.id==='pickFile'){e.preventDefault();$('importFile').click();}
+});
+$('dataAction').onclick=async()=>{
+  const t=$('dataText');
+  if(dataMode==='copy'){
+    try{await navigator.clipboard.writeText(t.value);toast('Disalin ke papan klip');markExported();}
+    catch(e){t.focus();t.select();try{if(!document.execCommand('copy'))throw 0;toast('Disalin');markExported();}catch(_){toast('Pilih semua teks dan salin secara manual');}}
+  }else importText(t.value);
+};
+$('resetBtn').onclick=async()=>{
+  if(!(await ask('Padam SEMUA kemajuan dan log? Tetapan akan dikekalkan.\n\nDisarankan eksport data dahulu.'+(S.settings.drive.on?'\n\nSandaran Google Drive juga akan dikemas kini kepada kosong.':''),'Padam')))return;
+  if(!(await ask('Pasti? Tindakan ini tidak boleh dibuat asal.','Ya, padam')))return;
+  S.done=clone(DEF.done);S.log={};undoStack=[];save();render();toast('Kemajuan dipadam');
+};
+
+/* ---------- acara utama ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act;
+  if(act==='backup'){openData('copy');return;}
+  if(act==='one'){const n=+b.dataset.n;const p=P.find(x=>x.k===b.dataset.k);apply({[p.k]:n},(n>0?'+':'')+n+' '+p.n);}
+  else if(act==='set'){const n=+b.dataset.n;const d={};P.forEach(p=>d[p.k]=n);apply(d,'+'+n+' set ('+n*5+' waktu)');}
+  else if(act==='custom'){
+    const inp=$('c-'+b.dataset.k);const n=Math.trunc(+inp.value);const p=P.find(x=>x.k===b.dataset.k);
+    if(!n){toast('Masukkan nombor (boleh negatif untuk tolak)');inp.focus();return;}
+    apply({[p.k]:n},(n>0?'+':'')+n+' '+p.n);
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('c-')){const b=e.target.parentNode.querySelector('[data-act=custom]');b&&b.click();}
+});
+$('recDate').addEventListener('change',e=>{
+  const v=e.target.value;const t=todayStr();
+  recDate=isDate(v)&&toUTC(v)<=toUTC(t)?v:t;render();
+});
+$('histList').onclick=e=>{const r=e.target.closest('[data-date]');if(!r)return;recDate=r.dataset.date;showTab('home');render();window.scrollTo({top:0,behavior:'smooth'});};
+
+function showTab(name){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+name));
+  if(name==='set'){fillSettings();if(driveOK)loadGIS().catch(()=>{});}
+  if(name==='hist')renderHistory();
+  window.scrollTo(0,0);
+  if(name==='cal'){jumpToNext();renderCal();}
+}
+document.querySelector('nav.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab);};
+
+// kemas kini bila tarikh bertukar (aplikasi dibiarkan terbuka)
+let lastDay=todayStr();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayStr()!==lastDay){if(recDate===lastDay)recDate=todayStr();lastDay=todayStr();render();}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+/* ---------- laraskan jumlah selesai ---------- */
+$('adjGrid').innerHTML=P.map(p=>`<div class="field"><label for="a-${p.k}">${p.n}</label><input type="number" id="a-${p.k}" min="0" inputmode="numeric"></div>`).join('');
+function fillAdj(){P.forEach(p=>{$('a-'+p.k).value=S.done[p.k];});$('a-all').value='';}
+$('a-all').addEventListener('input',()=>{const v=$('a-all').value;P.forEach(p=>{$('a-'+p.k).value=v;});});
+$('adjSave').onclick=async()=>{
+  const T=target();const ch=[];const nv={};
+  for(const p of P){const v=Math.min(T,Math.max(0,Math.floor(+$('a-'+p.k).value||0)));nv[p.k]=v;if(v!==S.done[p.k])ch.push(p.n+': '+num(S.done[p.k])+' → '+num(v));}
+  if(!ch.length){toast('Tiada perubahan');return;}
+  if(!(await ask('Tukar jumlah selesai?\n\n'+ch.join('\n'),'Simpan')))return;
+  P.forEach(p=>{S.done[p.k]=nv[p.k];});undoStack=[];save();render();fillAdj();toast('Jumlah selesai dikemas kini');
+};
+
+/* ---------- kongsi fail sandaran ---------- */
+function backupFile(){try{return new File([exportJSON()],'qada-solat-'+todayStr()+'.json',{type:'application/json'});}catch(e){return null;}}
+function canShareFile(){const f=backupFile();try{return !!(f&&navigator.canShare&&navigator.canShare({files:[f]}));}catch(e){return false;}}
+$('dataShare').onclick=async()=>{
+  const f=backupFile();
+  try{await navigator.share({files:[f],title:'Sandaran Qada Solat',text:'Fail sandaran Penjejak Qada Solat ('+fmtD(todayStr())+'). Simpan fail ini.'});markExported();toast('Sandaran dihantar');}
+  catch(e){if(e&&e.name!=='AbortError')toast('Tidak dapat berkongsi. Guna "Muat turun" atau "Salin teks".');}
+};
+
+/* ---------- status storan ---------- */
+async function storageStatus(){
+  let t='';
+  try{if(navigator.storage&&navigator.storage.persisted){let ok=await navigator.storage.persisted();if(!ok&&navigator.storage.persist)ok=await navigator.storage.persist();
+    t=ok?'Storan kekal: aktif. Pelayar tidak akan memadam data ini secara automatik.':'Storan kekal: tidak aktif. Pelayar mungkin memadam data jika ruang penuh atau laman lama tidak dibuka.';}}catch(e){}
+  if(!storageOK)t='Storan pelayar tidak tersedia (mungkin mod inkognito). Rekod TIDAK akan disimpan.';
+  $('storeStatus').textContent=t;
+}
+
+/* ---------- Google Drive ---------- */
+const DRIVE_FILE='qada-solat-sandaran.json';
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+const driveOK=!!GOOGLE_CLIENT_ID&&/^https?:$/.test(location.protocol);
+let gToken=null,gExp=0,tokenClient=null,gisLoading=null,syncTimer=null,syncing=false,driveMsg='';
+const gisReady=()=>!!(window.google&&google.accounts&&google.accounts.oauth2);
+const hasToken=()=>!!gToken&&Date.now()<gExp-60000;
+function loadGIS(){
+  if(gisReady())return Promise.resolve();
+  if(gisLoading)return gisLoading;
+  gisLoading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+    sc.onload=()=>res();sc.onerror=()=>{gisLoading=null;rej(new Error('gis'));};document.head.appendChild(sc);});
+  return gisLoading;
+}
+// Mesti dipanggil terus dari ketikan pengguna (supaya tetingkap Google tidak disekat)
+function getToken(){
+  return new Promise((res,rej)=>{
+    if(hasToken())return res(gToken);
+    if(!gisReady()){loadGIS().catch(()=>{});rej(new Error('gis-not-ready'));return;}
+    if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,callback:()=>{}});
+    tokenClient.callback=r=>{
+      if(!r||r.error){rej(new Error(r&&r.error||'auth'));return;}
+      if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,DRIVE_SCOPE)){rej(new Error('scope'));return;}
+      gToken=r.access_token;gExp=Date.now()+(+r.expires_in||3600)*1000;res(gToken);
+    };
+    tokenClient.error_callback=e=>rej(new Error((e&&e.type)||'popup'));
+    tokenClient.requestAccessToken({prompt:''});
+  });
+}
+async function gfetch(url,opt={}){
+  const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({},opt.headers||{},{Authorization:'Bearer '+gToken})}));
+  if(r.status===401){gToken=null;throw new Error('401');}
+  if(!r.ok)throw new Error('http '+r.status);
+  return r;
+}
+async function driveFind(){
+  const q=encodeURIComponent("name='"+DRIVE_FILE+"' and trashed=false");
+  const r=await gfetch('https://www.googleapis.com/drive/v3/files?q='+q+'&spaces=drive&orderBy=modifiedTime%20desc&pageSize=5&fields=files(id,modifiedTime)');
+  const j=await r.json();return (j.files&&j.files[0])||null;
+}
+async function driveRead(id){return (await gfetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).text();}
+async function driveWrite(){
+  const body=exportJSON();let id=S.settings.drive.fileId;
+  if(id){
+    try{await gfetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media&fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body});return id;}
+    catch(e){if(!/40[34]/.test(e.message))throw e;}
+  }
+  const b='qada'+Date.now();
+  const meta={name:DRIVE_FILE,mimeType:'application/json',description:'Sandaran automatik Penjejak Qada Solat. Jangan padam.'};
+  const mp='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--';
+  const r=await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp});
+  return (await r.json()).id;
+}
+function scheduleSync(){
+  if(!driveOK||!S.settings.drive.on||!S.settings.onboarded)return;
+  clearTimeout(syncTimer);syncTimer=setTimeout(driveSync,3000);
+}
+async function driveSync(){
+  clearTimeout(syncTimer);syncTimer=null;
+  if(!driveOK||!S.settings.drive.on||!S.settings.onboarded)return;
+  if(!hasToken()){renderDrive();return;}
+  if(syncing){scheduleSync();return;}
+  syncing=true;driveMsg='Menyimpan ke Google Drive…';renderDrive();
+  try{
+    const id=await driveWrite();
+    S.settings.drive.fileId=id;S.settings.drive.lastSync=Date.now();S.settings.lastExport=Date.now();
+    saveLocal();driveMsg='';
+  }catch(e){driveMsg=e.message==='401'?'':'Gagal menyimpan ke Google Drive. Akan dicuba semula.';if(e.message!=='401')scheduleSync();}
+  finally{syncing=false;render();}
+}
+const localWeight=()=>P.reduce((a,p)=>a+S.done[p.k],0)+Object.keys(S.log).length;
+async function driveAfterAuth(mode){
+  driveMsg='Menyemak Google Drive…';renderDrive();
+  let f=null;
+  try{f=await driveFind();}catch(e){driveMsg='';renderDrive();toast('Tidak dapat membaca Google Drive. Cuba lagi.');return false;}
+  const dv=S.settings.drive;
+  if(f){
+    dv.fileId=f.id;
+    const remoteT=new Date(f.modifiedTime).getTime()||0;
+    const remoteNewer=remoteT>(dv.lastSync||0)+5000;
+    if(mode==='restore'||remoteNewer){
+      let n;
+      try{n=normalize(JSON.parse(await driveRead(f.id)));}catch(e){driveMsg='';renderDrive();toast('Fail sandaran dalam Drive tidak dapat dibaca.');return false;}
+      const rTot=P.reduce((a,p)=>a+n.done[p.k],0),lTot=P.reduce((a,p)=>a+S.done[p.k],0);
+      const when=new Date(remoteT);const whenTxt=fmtD(fromUTC(Date.UTC(when.getFullYear(),when.getMonth(),when.getDate())))+' '+pad(when.getHours())+':'+pad(when.getMinutes());
+      let doRestore=localWeight()===0;
+      if(!doRestore)doRestore=await ask('Sandaran Google Drive ditemui ('+whenTxt+').\n\nDalam Drive: '+num(rTot)+' waktu selesai\nDalam peranti ini: '+num(lTot)+' waktu selesai\n\nPulihkan sandaran Drive ke peranti ini?','Pulihkan');
+      if(doRestore){
+        n.settings.drive={on:true,fileId:f.id,lastSync:Date.now()};
+        if(isDate(n.settings.baligh)&&isDate(n.settings.endDate))n.settings.onboarded=true;
+        n.settings.lastExport=Date.now();
+        S=n;undoStack=[];saveLocal();applyTheme();fillSettings();jumpToNext();render();
+        if(S.settings.onboarded)showOnb(false);
+        driveMsg='';toast('Rekod dipulihkan dari Google Drive');return true;
+      }
+      if(!(await ask('Gantikan sandaran dalam Google Drive dengan rekod peranti ini?','Gantikan'))){
+        dv.on=false;driveMsg='';saveLocal();render();toast('Sambungan Drive dibatalkan');return false;
+      }
+    }
+  }else if(mode==='restore'){
+    dv.on=true;driveMsg='';saveLocal();render();
+    toast('Tiada sandaran ditemui dalam Google Drive akaun ini');return false;
+  }
+  dv.on=true;driveMsg='';saveLocal();await driveSync();
+  toast('Google Drive disambung. Rekod akan disimpan secara automatik.');return true;
+}
+function driveAction(act){
+  if(!driveOK)return;
+  if(act==='sync'&&hasToken()){driveSync();return;}
+  if(act==='off'){
+    ask('Putuskan sambungan Google Drive?\n\nFail sandaran yang sedia ada dalam Drive tidak dipadam, tetapi rekod baharu tidak akan disimpan ke sana lagi.','Putuskan').then(ok=>{
+      if(!ok)return;try{if(gToken&&gisReady())google.accounts.oauth2.revoke(gToken,()=>{});}catch(e){}
+      gToken=null;S.settings.drive.on=false;saveLocal();render();toast('Sambungan Google Drive diputuskan');
+    });return;
+  }
+  // connect / reconnect / restore / sync tanpa token: perlukan log masuk (panggil terus dalam ketikan)
+  getToken().then(()=>driveAfterAuth(act==='restore'?'restore':'connect'))
+    .catch(e=>{
+      if(e.message==='gis-not-ready')toast('Sedang memuatkan Google. Cuba sekali lagi sebentar.');
+      else if(e.message==='scope')toast('Sila benarkan akses Google Drive untuk sandaran.');
+      else if(!/popup_closed|access_denied/.test(e.message))toast('Log masuk Google gagal. Pastikan pop-up tidak disekat.');
+    });
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-drive]');if(b){e.preventDefault();driveAction(b.dataset.drive);}});
+function renderDrive(){
+  if(!driveOK){$('driveCard').hidden=true;$('driveChip').hidden=true;$('oDrive').hidden=true;return;}
+  const dv=S.settings.drive;
+  $('driveCard').hidden=false;$('oDrive').hidden=false;
+  $('driveChip').hidden=!(dv.on&&!hasToken()&&S.settings.onboarded);
+  let last='';
+  if(dv.lastSync){const d=new Date(dv.lastSync);last=fmtD(fromUTC(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())))+', '+pad(d.getHours())+':'+pad(d.getMinutes());}
+  $('driveInfo').innerHTML=!dv.on?'Belum disambung. Rekod hanya disimpan dalam peranti ini.'
+    :(hasToken()?'<span class="drive-ok">Disambung</span> · simpan automatik aktif':'Disambung, tetapi sesi Google tamat. Ketik <b>Sambung semula</b> untuk teruskan simpan automatik.')
+      +(last?'<br>Sandaran terakhir: <b>'+last+'</b>':'')+(driveMsg?'<br>'+esc(driveMsg):'');
+  $('driveBtns').innerHTML=!dv.on
+    ?'<button class="btn primary" data-drive="connect">Sambung Google Drive</button><button class="btn soft" data-drive="restore">Pulihkan dari Google Drive</button>'
+    :(hasToken()?'<button class="btn primary" data-drive="sync">Sandar sekarang</button>':'<button class="btn primary" data-drive="reconnect">Sambung semula</button>')
+      +'<div class="grid2"><button class="btn soft" data-drive="restore">Pulihkan</button><button class="btn warn" data-drive="off">Putuskan</button></div>';
+}
+// simpan segera bila app ditutup/ditukar
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&syncTimer&&hasToken())driveSync();});
+
+/* ---------- lafaz niat ---------- */
+const NIAT={
+  subuh:{ar:'أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ قَضَاءً لِلّٰهِ تَعَالَى',rumi:'Usolli fardhas-Subhi rak‘ataini qadha’an lillahi ta‘ala',ms:'Sahaja aku solat fardu Subuh dua rakaat qada kerana Allah Ta‘ala.'},
+  zohor:{ar:'أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى',rumi:'Usolli fardhaz-Zuhri arba‘a raka‘atin qadha’an lillahi ta‘ala',ms:'Sahaja aku solat fardu Zohor empat rakaat qada kerana Allah Ta‘ala.'},
+  asar:{ar:'أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى',rumi:'Usolli fardhal-‘Asri arba‘a raka‘atin qadha’an lillahi ta‘ala',ms:'Sahaja aku solat fardu Asar empat rakaat qada kerana Allah Ta‘ala.'},
+  maghrib:{ar:'أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى',rumi:'Usolli fardhal-Maghribi thalatha raka‘atin qadha’an lillahi ta‘ala',ms:'Sahaja aku solat fardu Maghrib tiga rakaat qada kerana Allah Ta‘ala.'},
+  isyak:{ar:'أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ قَضَاءً لِلّٰهِ تَعَالَى',rumi:'Usolli fardhal-‘Isya’i arba‘a raka‘atin qadha’an lillahi ta‘ala',ms:'Sahaja aku solat fardu Isyak empat rakaat qada kerana Allah Ta‘ala.'}
+};
+function openNiat(k){
+  const p=P.find(x=>x.k===k),n=NIAT[k];
+  $('niatSheet').innerHTML=`
+    <div class="row between"><h2 style="margin:0;font-size:1.15rem">Niat qada ${p.n}</h2><button class="x" data-niatclose aria-label="Tutup">✕</button></div>
+    <div class="arab" lang="ar">${n.ar}</div>
+    <p style="text-align:center;font-style:italic;margin:0 0 8px">${n.rumi}</p>
+    <p style="text-align:center;font-weight:600;margin:0 0 12px">“${n.ms}”</p>
+    <div class="note">Niat sebenar adalah di dalam hati ketika takbiratul ihram. Melafazkannya sebelum solat adalah sunat (mazhab Syafie) untuk membantu hati.</div>
+    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">${P.map(x=>`<button class="niat-btn" style="margin:0" data-niat="${x.k}">${x.n}</button>`).join('')}</div>`;
+  $('niatBg').classList.add('on');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-niat]');if(b){e.stopPropagation();openNiat(b.dataset.niat);}});
+$('niatBg').onclick=e=>{if(e.target===$('niatBg')||e.target.closest('[data-niatclose]'))$('niatBg').classList.remove('on');};
+
+/* ---------- skrin permulaan ---------- */
+let oGender='L';
+function showOnb(on){$('onb').hidden=!on;document.body.style.overflow=on?'hidden':'';}
+function setOGender(g){oGender=g;$('oGender').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));$('oFem').hidden=g!=='P';oPreview();}
+function oDraft(){
+  const st=$('oStart').value;
+  return {gender:oGender,dob:$('oDob').value,baligh:$('oBaligh').value,endDate:isDate(st)?addDays(st,-1):'',
+    haid:Math.min(15,Math.max(0,+$('oHaid').value||0)),nifas:Math.max(0,Math.floor(+$('oNifas').value||0)),excl:[],extraExcl:0,manualTarget:0};
+}
+function oPreview(){
+  const d=oDraft();
+  if(!isDate(d.baligh)||!isDate(d.endDate)){$('oPreview').innerHTML='Isi tarikh baligh dan tarikh mula solat konsisten untuk melihat jumlah qada.';return;}
+  if(toUTC(d.endDate)<toUTC(d.baligh)){$('oPreview').innerHTML='<span style="color:var(--warn)">Tarikh mula solat konsisten mesti selepas tarikh baligh.</span>';return;}
+  const c=calc(d);const age=ageAt(d.dob,d.baligh);
+  $('oPreview').innerHTML=`${age?'Umur ketika baligh: <b>'+age+'</b><br>':''}Tempoh: ${fmtD(d.baligh)} – ${fmtD(d.endDate)} (${num(c.base)} hari)<br>
+    ${d.gender==='P'?'Ditolak haid/nifas: ≈<b>'+num(c.haid+c.nifas)+'</b> hari<br>':''}
+    Qada setiap waktu: <b>${num(c.target)}</b><br>Jumlah: <b>${num(c.target*5)}</b> waktu · ${num(c.target*17)} rakaat${+$('oPrev').value>0?'<br>Sudah selesai: <b>'+num(Math.min(c.target,Math.floor(+$('oPrev').value)))+'</b> hari penuh':''}`;
+}
+$('oGender').onclick=e=>{const b=e.target.closest('[data-g]');if(b)setOGender(b.dataset.g);};
+['oDob','oBaligh','oStart','oHaid','oNifas','oPrev'].forEach(id=>$(id).addEventListener('input',oPreview));
+$('oEst').onclick=()=>{const v=estBaligh($('oDob').value);if(!v){toast('Masukkan tarikh lahir dahulu');$('oDob').focus();return;}$('oBaligh').value=v;oPreview();toast('Anggaran baligh: '+fmtD(v)+' (boleh diubah)');};
+$('oImport').onclick=()=>openData('paste');
+$('oGo').onclick=()=>{
+  const d=oDraft();
+  if(!isDate(d.baligh)){toast('Masukkan tarikh baligh');$('oBaligh').focus();return;}
+  if(!isDate(d.endDate)){toast('Masukkan tarikh mula solat konsisten');$('oStart').focus();return;}
+  if(toUTC(d.endDate)<toUTC(d.baligh)){toast('Tarikh mula solat konsisten mesti selepas tarikh baligh');return;}
+  S.settings=Object.assign({},S.settings,d,{onboarded:true});
+  const prevDone=Math.min(calc(d).target,Math.max(0,Math.floor(+$('oPrev').value||0)));
+  if(prevDone)P.forEach(p=>{S.done[p.k]=Math.max(S.done[p.k],prevDone);});
+  save();fillSettings();jumpToNext();render();showOnb(false);window.scrollTo(0,0);
+  toast('Bismillah. Jumlah qada: '+num(target()*5)+' waktu');
+};
+function openOnb(){
+  const s=S.settings;
+  $('oDob').value=s.dob||'';$('oBaligh').value=s.baligh||'';
+  $('oStart').value=isDate(s.endDate)?addDays(s.endDate,1):todayStr();$('oStart').max=todayStr();
+  $('oHaid').value=s.haid;$('oNifas').value=s.nifas||0;setOGender(s.gender||'L');
+  showOnb(true);$('onb').scrollTop=0;if(driveOK)loadGIS().catch(()=>{});
+}
+$('restartBtn').onclick=async()=>{
+  if(!(await ask('Mula semula dari awal?\n\nSEMUA kemajuan, log dan tetapan akan dipadam, dan skrin permulaan akan dibuka. Disarankan eksport data dahulu.','Padam & mula semula')))return;
+  S=clone(DEF);undoStack=[];recDate=todayStr();save();applyTheme();fillSettings();render();showTab('home');openOnb();
+};
+
+/* ---------- PWA: pasang sebagai app & guna tanpa internet ---------- */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('installBox').hidden=false;});
+$('installBtn').onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice;}catch(e){}installEvt=null;$('installBox').hidden=true;};
+window.addEventListener('appinstalled',()=>{$('installBox').hidden=true;toast('App berjaya dipasang');});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)$('iosHint').hidden=false;
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+
+// segerak jika app dibuka dalam lebih dari satu tab
+window.addEventListener('storage',e=>{
+  if(e.key!==KEY||!e.newValue)return;
+  try{S=normalize(JSON.parse(e.newValue));undoStack=[];render();toast('Dikemas kini dari tab lain');}catch(_){}
+});
+if(corruptFound)setTimeout(()=>toast('Data lama tidak dapat dibaca. Salinannya disimpan; sila import sandaran.'),600);
+// minta pelayar simpan data secara kekal (kurang risiko dipadam automatik)
+storageStatus();
+if(driveOK&&S.settings.drive.on)loadGIS().catch(()=>{});
+applyTheme();jumpToNext();render();fillSettings();
+if(!S.settings.onboarded)openOnb();
+})();
+</script>
+</body>
+</html>

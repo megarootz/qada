@@ -1,0 +1,85 @@
+PANDUAN: HIDUPKAN SANDARAN AUTOMATIK GOOGLE DRIVE
+=================================================
+Percuma. Lebih kurang 15 minit. Buat SELEPAS website anda sudah ada
+alamat https (contoh: https://namaweb.com/qada/).
+
+Jika langkah ini tidak dibuat, app tetap berfungsi seperti biasa;
+cuma butang Google Drive tidak dipaparkan.
+
+
+LANGKAH 1 — Buat projek
+  1. Buka https://console.cloud.google.com dan log masuk.
+  2. Klik pemilih projek di atas → "New Project".
+     Nama: Qada Solat → Create. Pastikan projek ini dipilih.
+
+LANGKAH 2 — Hidupkan Google Drive API
+  1. Menu ☰ → "APIs & Services" → "Library".
+  2. Cari "Google Drive API" → klik → "Enable".
+
+LANGKAH 3 — Skrin persetujuan (Google Auth Platform)
+  1. Menu ☰ → "Google Auth Platform" (atau "OAuth consent screen") → "Get started".
+  2. App name: Penjejak Qada Solat
+     User support email: emel anda
+  3. Audience: pilih "External".
+  4. Contact information: emel anda → Agree → Create.
+  5. Bahagian "Branding":
+       - App home page:      https://namaweb.com/qada/
+       - Privacy policy:     https://namaweb.com/qada/privasi.html
+       - Authorized domains: namaweb.com
+     (Tukar namaweb.com kepada domain sebenar anda.)
+  6. Bahagian "Data Access" → "Add or remove scopes" → tanda
+       .../auth/drive.file
+     → Update → Save.
+     (drive.file ialah skop "non-sensitive": app hanya boleh buka fail
+      yang dibuatnya sendiri. Ia tidak memerlukan semakan keselamatan.)
+  7. Bahagian "Audience" → "Publish app" → Confirm.
+     Sebelum diterbitkan, hanya "Test users" yang anda senaraikan
+     boleh log masuk.
+
+LANGKAH 4 — Dapatkan Client ID
+  1. Bahagian "Clients" → "Create client".
+  2. Application type: "Web application". Nama: Qada Solat Web.
+  3. "Authorized JavaScript origins" → Add URI:
+       https://namaweb.com
+     (domain SAHAJA, tanpa /qada/ dan tanpa / di hujung)
+     Jika menguji di komputer, tambah juga: http://localhost:8080
+  4. Create → salin "Client ID"
+     (bentuknya: 1234567890-abc123def.apps.googleusercontent.com)
+
+LANGKAH 5 — Masukkan ke dalam app
+  1. Buka index.html dengan Notepad.
+  2. Cari baris:   const GOOGLE_CLIENT_ID='';
+  3. Tampal Client ID di antara tanda petik:
+       const GOOGLE_CLIENT_ID='1234567890-abc123def.apps.googleusercontent.com';
+  4. Simpan, dan muat naik semula index.html.
+  5. Dalam sw.js, tukar 'qada-solat-v1' kepada 'qada-solat-v2'
+     supaya pengguna dapat versi baharu.
+
+LANGKAH 6 — Lengkapkan dasar privasi
+  Buka privasi.html dan tukar [masukkan emel anda di sini] kepada emel
+  hubungan anda. Muat naik bersama fail lain.
+
+
+CARA IA BERFUNGSI UNTUK PENGGUNA
+  • Tetapan → "Sambung Google Drive" → pilih akaun Google → Benarkan.
+  • Setiap kali rekod berubah, app menyimpan fail
+    qada-solat-sandaran.json ke Drive mereka secara automatik.
+  • Sesi Google tamat selepas ±1 jam (peraturan keselamatan Google).
+    Bila app dibuka semula, butang kecil "Google Drive terputus · ketik
+    untuk sambung" muncul di atas. Satu ketikan menyambung semula.
+  • Telefon/laptop baharu: buka laman → skrin permulaan →
+    "Pulihkan dari Google Drive" → log masuk akaun sama → siap.
+  • Jika rekod dalam Drive lebih baharu (contohnya dikemas kini di
+    laptop), app bertanya sama ada mahu memulihkannya dahulu sebelum
+    menulis ganti.
+  • Google Drive menyimpan versi lama fail ini selama 30 hari
+    (klik kanan fail → "Manage versions"), jadi kesilapan boleh dibaiki.
+
+MASALAH BIASA
+  • "Log masuk Google gagal" / tetingkap tidak keluar:
+      pelayar menyekat pop-up. Benarkan pop-up untuk laman ini.
+  • Ralat "origin_mismatch" / "redirect_uri_mismatch":
+      alamat dalam Langkah 4.3 tidak sama tepat dengan alamat website
+      (semak https, www, dan tiada / di hujung).
+  • "This app isn't verified":
+      app belum di-Publish (Langkah 3.7), atau Branding belum lengkap.

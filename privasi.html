@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dasar Privasi · Penjejak Qada Solat</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4efe4;--surface:#fbf8f1;--line:#dbd1bd;--text:#1c2521;--muted:#6c6f66;--accent:#1f5c4a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111613;--surface:#171d1a;--line:#2b3530;--text:#ece6d8;--muted:#99a199;--accent:#86c4a4;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Figtree",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:32px 16px 48px}
+h1,h2{font-family:"Fraunces",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+h1{font-size:1.8rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:28px 0 6px}
+p,li{color:var(--text)}
+.muted{color:var(--muted);font-size:.9rem}
+a{color:var(--accent)}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">← Kembali ke app</a></p>
+  <h1>Dasar Privasi</h1>
+  <p class="muted">Penjejak Qada Solat · Kemas kini terakhir: Disember 2026</p>
+
+  <h2>Ringkasan</h2>
+  <p>Penjejak Qada Solat ialah alat bantu peribadi untuk mengira dan merekod solat qada. Pemilik laman ini <b>tidak mengumpul, menyimpan atau melihat</b> sebarang data anda.</p>
+
+  <h2>Data yang disimpan dan di mana</h2>
+  <ul>
+    <li><b>Dalam pelayar anda.</b> Tarikh lahir, tarikh baligh, jantina, tetapan dan rekod qada disimpan dalam storan pelayar (localStorage) peranti anda sahaja.</li>
+    <li><b>Dalam Google Drive anda (pilihan).</b> Jika anda memilih sandaran automatik, salinan rekod disimpan sebagai fail <code>qada-solat-sandaran.json</code> dalam Google Drive akaun anda sendiri.</li>
+  </ul>
+
+  <h2>Akses Google Drive</h2>
+  <p>App ini meminta kebenaran <code>drive.file</code> sahaja. Kebenaran ini membolehkan app membuat, membaca dan mengemas kini <b>fail yang dibuatnya sendiri</b>. App tidak boleh melihat, membaca atau memadam fail lain dalam Google Drive anda. Token akses disimpan dalam memori pelayar semasa sesi sahaja dan tidak dihantar kepada pemilik laman.</p>
+  <p>Penggunaan maklumat yang diterima daripada Google API mematuhi <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, termasuk keperluan Limited Use.</p>
+
+  <h2>Perkhidmatan pihak ketiga</h2>
+  <ul>
+    <li><b>Google Fonts</b> untuk memuatkan fon.</li>
+    <li><b>Google Identity Services</b> untuk log masuk Google, hanya apabila anda menggunakan ciri sandaran Google Drive.</li>
+  </ul>
+  <p>Perkhidmatan ini mungkin menerima alamat IP dan maklumat pelayar anda mengikut dasar privasi Google.</p>
+
+  <h2>Memadam data anda</h2>
+  <ul>
+    <li>Dalam app: <b>Tetapan → Mula semula dari awal</b>, atau padam data laman ini dalam tetapan pelayar.</li>
+    <li>Google Drive: padam fail <code>qada-solat-sandaran.json</code> dalam Drive anda, dan tarik balik akses app di <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>.</li>
+  </ul>
+
+  <h2>Hubungi</h2>
+  <p>Untuk sebarang pertanyaan, hubungi pemilik laman ini melalui: <b>[masukkan emel anda di sini]</b></p>
+</main>
+</body>
+</html>

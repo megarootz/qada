@@ -1,0 +1,44 @@
+PENJEJAK QADA SOLAT — CARA LETAK DI WEBSITE
+===========================================
+
+Fail dalam folder ini (muat naik SEMUA ke folder yang sama):
+  index.html            — aplikasi
+  manifest.webmanifest  — supaya boleh "Pasang sebagai app"
+  sw.js                 — supaya app boleh dibuka tanpa internet
+  privasi.html          — dasar privasi (wajib untuk Google Drive)
+  icon.svg, icon-192.png, icon-512.png, apple-touch-icon.png — ikon
+
+(Fail .txt panduan tidak perlu dimuat naik.)
+
+SANDARAN AUTOMATIK GOOGLE DRIVE (pilihan)
+  Selepas website hidup dengan https, ikut PANDUAN-GOOGLE-DRIVE.txt
+  untuk mendapatkan Client ID dan tampalkannya dalam index.html.
+
+PILIHAN 1: cPanel / hosting sedia ada
+  1. Buka File Manager → public_html
+  2. Buat folder baharu, contoh: qada
+  3. Muat naik semua fail di atas ke folder itu
+  4. Buka: https://namaweb-anda.com/qada/
+
+PILIHAN 2: Netlify (percuma)
+  1. Pergi ke app.netlify.com/drop
+  2. Seret folder ini ke halaman itu
+  3. Anda akan dapat pautan seperti https://nama-anda.netlify.app
+
+PILIHAN 3: GitHub Pages (percuma)
+  1. Buat repository baharu, muat naik semua fail
+  2. Settings → Pages → Branch: main → Save
+
+PENTING
+  • Website MESTI guna https:// supaya butang "Pasang sebagai app" dan
+    mod tanpa internet berfungsi (Netlify, GitHub Pages dan kebanyakan
+    cPanel dengan SSL sudah https).
+  • Dalam index.html, cari baris og:image dan tukar kepada alamat penuh,
+    contoh: https://namaweb-anda.com/qada/icon-512.png
+    (supaya gambar keluar bila pautan dikongsi di WhatsApp/Facebook).
+  • Setiap kali anda kemas kini index.html, tukar 'qada-solat-v1' dalam
+    sw.js kepada 'qada-solat-v2' (v3, v4...) supaya pengguna dapat
+    versi terbaru.
+  • Tiada pangkalan data diperlukan. Data setiap pengguna disimpan dalam
+    pelayar peranti mereka sendiri — anda tidak boleh melihatnya, dan
+    pengguna perlu guna Eksport/Import untuk pindah telefon.
